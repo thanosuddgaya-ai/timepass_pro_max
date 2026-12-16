@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1060" width="100%" role="img" aria-label="Smart Cradle Concept 4 Orthographic CAD Blueprint">
+  <defs>
+    <pattern id="cadGridMinor" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#0d213d" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="cadGridMajor" width="50" height="50" patternUnits="userSpaceOnUse">
+      <rect width="50" height="50" fill="url(#cadGridMinor)"/>
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#14325c" stroke-width="1.0"/>
+    </pattern>
+    <pattern id="hatchPly" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#f59e0b" stroke-width="0.9" opacity="0.5"/>
+    </pattern>
+    <pattern id="hatchSteel" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#22d3ee" stroke-width="0.9" opacity="0.55"/>
+    </pattern>
+    <marker id="dimArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="dimArrowRev" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 10 2 L 0 5 L 10 8 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <!-- CAD Sheet Background & Border -->
+  <rect width="1600" height="1060" fill="#071324"/>
+  <rect x="20" y="20" width="1560" height="1020" fill="url(#cadGridMajor)" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="28" y="28" width="1544" height="1004" fill="none" stroke="#1e40af" stroke-width="1"/>
+
+  <!-- Sheet Zone Markers (A-D, 1-4) -->
+  <g fill="#64748b" font-family="Consolas, monospace" font-size="11" text-anchor="middle">
+    <text x="220" y="16">1</text><text x="610" y="16">2</text><text x="1000" y="16">3</text><text x="1390" y="16">4</text>
+    <text x="220" y="1053">1</text><text x="610" y="1053">2</text><text x="1000" y="1053">3</text><text x="1390" y="1053">4</text>
+    <text x="12" y="160">A</text><text x="12" y="420">B</text><text x="12" y="680">C</text><text x="12" y="920">D</text>
+    <text x="1588" y="160">A</text><text x="1588" y="420">B</text><text x="1588" y="680">C</text><text x="1588" y="920">D</text>
+  </g>
+
+<text x="420" y="58" fill="#e2e8f0" font-size="14" font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">FRONT ELEVATION (SCALE 1:10) — THIRD ANGLE PROJECTION</text>
+<line x1="150" y1="475" x2="690" y2="475" stroke="#475569" stroke-width="1.8" stroke-dasharray="10 4 2 4"/>
+<text x="155" y="490" fill="#64748b" font-size="10" font-family="Consolas, monospace">FLOOR DATUM (EL. +0.0 mm)</text>
+<line x1="420" y1="105" x2="420" y2="487" stroke="#e879f9" stroke-width="0.9" stroke-dasharray="14 4 3 4" opacity="0.75"/>
+<line x1="170" y1="162.2" x2="670" y2="162.2" stroke="#e879f9" stroke-width="0.9" stroke-dasharray="14 4 3 4" opacity="0.75"/>
+<g stroke="#22d3ee" stroke-width="8" stroke-linecap="butt" fill="none">
+  <line x1="203.8" y1="467" x2="219.9" y2="134.6"/>
+  <line x1="636.2" y1="467" x2="620.1" y2="134.6"/>
+  <line x1="219.8" y1="392.2" x2="620.2" y2="392.2"/>
+</g>
+<rect x="213.8" y="382.2" width="16" height="20" fill="#0e7490" stroke="#a5f3fc" stroke-width="1"/>
+<circle cx="221.8" cy="388.2" r="1.8" fill="#f8fafc"/>
+<circle cx="221.8" cy="396.2" r="1.8" fill="#f8fafc"/>
+<rect x="610.2" y="382.2" width="16" height="20" fill="#0e7490" stroke="#a5f3fc" stroke-width="1"/>
+<circle cx="618.2" cy="388.2" r="1.8" fill="#f8fafc"/>
+<circle cx="618.2" cy="396.2" r="1.8" fill="#f8fafc"/>
+<rect x="193.8" y="467" width="20" height="8" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="0.9"/>
+<rect x="626.2" y="467" width="20" height="8" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="0.9"/>
+<circle cx="219.9" cy="162.2" r="9" fill="#0f766e" stroke="#5eead4" stroke-width="1.8"/>
+<circle cx="219.9" cy="162.2" r="3.5" fill="#071324" stroke="#e2e8f0" stroke-width="1"/>
+<circle cx="620.1" cy="162.2" r="9" fill="#0f766e" stroke="#5eead4" stroke-width="1.8"/>
+<circle cx="620.1" cy="162.2" r="3.5" fill="#071324" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="219.9" y1="162.2" x2="237.4" y2="219.0" stroke="#cbd5e1" stroke-width="4"/>
+<line x1="620.1" y1="162.2" x2="602.6" y2="219.0" stroke="#cbd5e1" stroke-width="4"/>
+<rect x="231.4" y="199.0" width="377.2" height="138.0" rx="3" fill="url(#hatchPly)" stroke="#f59e0b" stroke-width="2.2"/>
+<rect x="237.4" y="205.0" width="365.2" height="126.0" fill="#071324" fill-opacity="0.82" stroke="#fbbf24" stroke-width="1"/>
+<rect x="239.4" y="305.7" width="361.2" height="25.3" rx="2" fill="#e2e8f0" fill-opacity="0.16" stroke="#94a3b8" stroke-width="1.3"/>
+<line x1="247.4" y1="329.0" x2="592.6" y2="329.0" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="420" y="321.8" fill="#f8fafc" font-size="10" font-family="Consolas, monospace" text-anchor="middle">0° FLAT FIRM COTTON MATTRESS (NO INCLINE / NO LOOSE ITEMS)</text>
+<rect x="224.9" y="217.4" width="11" height="16" rx="2" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/>
+<rect x="604.1" y="217.4" width="11" height="16" rx="2" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/>
+<rect x="309.0" y="364.2" width="72" height="32" rx="3" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+<text x="345.0" y="382.2" fill="#a7f3d0" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">12V WORM GEAR</text>
+<line x1="381.0" y1="378.2" x2="402.0" y2="337.0" stroke="#34d399" stroke-width="2.5"/>
+<rect x="369.0" y="333.0" width="58" height="65.2" fill="none" stroke="#fda4af" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="415.0" y="337.0" width="10" height="55.2" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="406.0" y="396.2" width="28" height="8" rx="2" fill="#94a3b8"/>
+<rect x="473.0" y="356.2" width="84" height="40" rx="3" fill="#172554" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="515.0" y="373.2" fill="#bfdbfe" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">ABS BOX</text>
+<text x="515.0" y="384.2" fill="#93c5fd" font-size="7.5" font-family="Consolas, monospace" text-anchor="middle">ESP32+BMS+SD</text>
+<circle cx="547.0" cy="366.2" r="3.5" fill="#ef4444" stroke="#fecdd3" stroke-width="1"/>
+<rect x="243.8" y="366.2" width="42" height="28" rx="2" fill="#2e1065" stroke="#c4b5fd" stroke-width="1.3"/>
+<text x="264.8" y="383.2" fill="#ddd6fe" font-size="8" font-family="Consolas, monospace" text-anchor="middle">MP3 3W</text>
+<rect x="624.1" y="307.0" width="12" height="22" rx="2" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.3"/>
+<line x1="231.4" y1="199.0" x2="231.4" y2="112.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="608.6" y1="199.0" x2="608.6" y2="112.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="231.4" y1="118.0" x2="608.6" y2="118.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<rect x="320.8" y="102.0" width="198.4" height="13" fill="#071324"/>
+<text x="420.0" y="112.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">820 mm (12mm PLYWOOD BASKET)</text>
+<line x1="203.8" y1="475.0" x2="203.8" y2="519.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="636.2" y1="475.0" x2="636.2" y2="519.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="203.8" y1="513.0" x2="636.2" y2="513.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<rect x="317.4" y="497.0" width="205.2" height="13" fill="#071324"/>
+<text x="420.0" y="507.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">940 mm (CRCA MS A-FRAME SPAN)</text>
+<line x1="219.9" y1="162.2" x2="155.8" y2="162.2" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="203.8" y1="475.0" x2="155.8" y2="475.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="161.8" y1="162.2" x2="161.8" y2="475.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<text x="175.8" y="318.6" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold" transform="rotate(-90 175.8 318.6)">680 mm (PIVOT AXIS)</text>
+<line x1="231.4" y1="199.0" x2="201.4" y2="199.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="231.4" y1="337.0" x2="201.4" y2="337.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="207.4" y1="199.0" x2="207.4" y2="337.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<text x="221.4" y="268.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold" transform="rotate(-90 221.4 268.0)">300 mm</text>
+<line x1="608.6" y1="337.0" x2="668.2" y2="337.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="636.2" y1="475.0" x2="668.2" y2="475.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="662.2" y1="337.0" x2="662.2" y2="475.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<text x="676.2" y="406.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold" transform="rotate(-90 676.2 406.0)">300 mm CLEARANCE</text>
+<circle cx="219.9" cy="162.2" r="2.5" fill="#5eead4"/>
+<polyline points="219.9,162.2 174.9,92.0 94.9,92.0" fill="none" stroke="#5eead4" stroke-width="1.0"/>
+<text x="90.9" y="95.5" fill="#5eead4" font-size="10.5" font-family="Consolas, monospace" text-anchor="end">608ZZ BEARING PIVOT (x2)</text>
+<circle cx="610.1" cy="225.4" r="2.5" fill="#fda4af"/>
+<polyline points="610.1,225.4 658.1,199.4 735.1,199.4" fill="none" stroke="#fda4af" stroke-width="1.0"/>
+<text x="739.1" y="202.9" fill="#fda4af" font-size="10.5" font-family="Consolas, monospace" text-anchor="start">HARDWARE STOP (±6° MAX)</text>
+<circle cx="636.1" cy="318.0" r="2.5" fill="#7dd3fc"/>
+<polyline points="636.1,318.0 668.1,297.0 735.1,297.0" fill="none" stroke="#7dd3fc" stroke-width="1.0"/>
+<text x="739.1" y="300.5" fill="#7dd3fc" font-size="10.5" font-family="Consolas, monospace" text-anchor="start">HC-SR04 ULTRASONIC GUARD</text>
+<circle cx="547.0" cy="366.2" r="2.5" fill="#fecdd3"/>
+<polyline points="547.0,366.2 577.0,338.2 630.0,338.2" fill="none" stroke="#fecdd3" stroke-width="1.0"/>
+<text x="634.0" y="341.7" fill="#fecdd3" font-size="10.5" font-family="Consolas, monospace" text-anchor="start">E-STOP + 5V RELAY CUTOFF</text>
+<text x="1030" y="58" fill="#e2e8f0" font-size="14" font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">RIGHT SIDE ELEVATION (SCALE 1:10) — TIP-RESISTANT A-FRAME</text>
+<line x1="830" y1="475" x2="1230" y2="475" stroke="#475569" stroke-width="1.8" stroke-dasharray="10 4 2 4"/>
+<line x1="1030" y1="105" x2="1030" y2="487" stroke="#e879f9" stroke-width="0.9" stroke-dasharray="14 4 3 4" opacity="0.75"/>
+<g stroke="#22d3ee" stroke-width="8" stroke-linecap="round" fill="none">
+  <line x1="887.4" y1="467" x2="1030.0" y2="134.6"/>
+  <line x1="1172.6" y1="467" x2="1030.0" y2="134.6"/>
+  <line x1="930.2" y1="392.2" x2="1129.8" y2="392.2"/>
+</g>
+<rect x="877.4" y="467" width="20" height="8" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="0.9"/>
+<rect x="1162.6" y="467" width="20" height="8" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="0.9"/>
+<g opacity="0.32" transform="rotate(6 1030 162.2)">
+  <rect x="919.6" y="199.0" width="220.8" height="138.0" fill="none" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="4 3"/>
+</g>
+<g opacity="0.32" transform="rotate(-6 1030 162.2)">
+  <rect x="919.6" y="199.0" width="220.8" height="138.0" fill="none" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="4 3"/>
+</g>
+<line x1="1030" y1="162.2" x2="1030" y2="199.0" stroke="#cbd5e1" stroke-width="5"/>
+<rect x="919.6" y="199.0" width="220.8" height="138.0" rx="3" fill="url(#hatchPly)" stroke="#f59e0b" stroke-width="2.2"/>
+<rect x="925.6" y="305.7" width="208.8" height="25.3" rx="2" fill="#e2e8f0" fill-opacity="0.16" stroke="#94a3b8" stroke-width="1.2"/>
+<circle cx="1030" cy="162.2" r="9" fill="#0f766e" stroke="#5eead4" stroke-width="1.8"/>
+<rect x="905.6" y="217.4" width="12" height="16" rx="2" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/>
+<rect x="1142.4" y="217.4" width="12" height="16" rx="2" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/>
+<line x1="919.6" y1="199.0" x2="919.6" y2="112.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="1140.4" y1="199.0" x2="1140.4" y2="112.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="919.6" y1="118.0" x2="1140.4" y2="118.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<rect x="954.6" y="102.0" width="150.8" height="13" fill="#071324"/>
+<text x="1030.0" y="112.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">480 mm (BASKET WIDTH)</text>
+<line x1="887.4" y1="475.0" x2="887.4" y2="519.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="1172.6" y1="475.0" x2="1172.6" y2="519.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="887.4" y1="513.0" x2="1172.6" y2="513.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<rect x="947.8" y="497.0" width="164.4" height="13" fill="#071324"/>
+<text x="1030.0" y="507.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">620 mm (A-FRAME STANCE)</text>
+<line x1="1030.0" y1="134.6" x2="1212.6" y2="134.6" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="1172.6" y1="475.0" x2="1212.6" y2="475.0" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="1206.6" y1="134.6" x2="1206.6" y2="475.0" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<text x="1220.6" y="304.8" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold" transform="rotate(-90 1220.6 304.8)">740 mm (FRAME CROWN)</text>
+<circle cx="1148.4" cy="225.4" r="2.5" fill="#fda4af"/>
+<polyline points="1148.4,225.4 1185.4,192.4 1235.4,192.4" fill="none" stroke="#fda4af" stroke-width="1.0"/>
+<text x="1239.4" y="195.9" fill="#fda4af" font-size="10.5" font-family="Consolas, monospace" text-anchor="start">±6° ROCK ENVELOPE + STOPS</text>
+<circle cx="1030.0" cy="337.0" r="2.5" fill="#cbd5e1"/>
+<polyline points="1030.0,337.0 975.0,365.0 875.0,365.0" fill="none" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="871.0" y="368.5" fill="#cbd5e1" font-size="10.5" font-family="Consolas, monospace" text-anchor="end">0° LEVEL LOCK (M8 ROD)</text>
+<text x="420" y="580" fill="#e2e8f0" font-size="14" font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">TOP PLAN VIEW (SCALE 1:10) — SLEEP SURFACE &amp; WETNESS GRID</text>
+<line x1="160" y1="780" x2="680" y2="780" stroke="#e879f9" stroke-width="0.9" stroke-dasharray="14 4 3 4" opacity="0.75"/>
+<line x1="420" y1="610" x2="420" y2="950" stroke="#e879f9" stroke-width="0.9" stroke-dasharray="14 4 3 4" opacity="0.75"/>
+<rect x="203.8" y="637.4" width="432.4" height="285.2" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 4"/>
+<rect x="231.4" y="669.6" width="377.2" height="220.8" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2.4"/>
+<rect x="237.4" y="675.6" width="365.2" height="208.8" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+<polyline points="267.4,697.6 292.8,862.4 318.3,697.6 343.7,862.4 369.1,697.6 394.6,862.4 420.0,697.6 445.4,862.4 470.9,697.6 496.3,862.4 521.7,697.6 547.2,862.4 572.6,697.6" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="420" y="784" fill="#7dd3fc" font-size="10.5" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">CONDUCTIVE STAINLESS THREAD GRID (UNDER WATERPROOF LAYER)</text>
+<rect x="245.4" y="762" width="16" height="36" rx="2" fill="#064e3b" stroke="#34d399" stroke-width="1.3"/>
+<circle cx="253.4" cy="762.0" r="2.5" fill="#34d399"/>
+<polyline points="253.4,762.0 209.4,712.0 106.4,712.0" fill="none" stroke="#34d399" stroke-width="1.0"/>
+<text x="102.4" y="715.5" fill="#34d399" font-size="10.5" font-family="Consolas, monospace" text-anchor="end">DHT22 MOISTURE/TEMP PROBE</text>
+<circle cx="636.2" cy="780.0" r="2.5" fill="#22d3ee"/>
+<polyline points="636.2,780.0 662.2,725.0 708.2,725.0" fill="none" stroke="#22d3ee" stroke-width="1.0"/>
+<text x="712.2" y="728.5" fill="#22d3ee" font-size="10.5" font-family="Consolas, monospace" text-anchor="start">A-FRAME BASE (940 x 620 mm)</text>
+<line x1="231.4" y1="890.4" x2="231.4" y2="956.6" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="608.6" y1="890.4" x2="608.6" y2="956.6" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="231.4" y1="950.6" x2="608.6" y2="950.6" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<rect x="320.8" y="934.6" width="198.4" height="13" fill="#071324"/>
+<text x="420.0" y="944.6" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">820 mm (BASKET OUTER LENGTH)</text>
+<line x1="231.4" y1="669.6" x2="193.4" y2="669.6" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="231.4" y1="890.4" x2="193.4" y2="890.4" stroke="#38bdf8" stroke-width="0.9" opacity="0.8"/>
+<line x1="199.4" y1="669.6" x2="199.4" y2="890.4" stroke="#38bdf8" stroke-width="1.1" marker-start="url(#dimArrowRev)" marker-end="url(#dimArrow)"/>
+<text x="213.4" y="780.0" fill="#38bdf8" font-size="11" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold" transform="rotate(-90 213.4 780.0)">480 mm</text>
+<rect x="795" y="565" width="445" height="290" rx="6" fill="#06101f" stroke="#1e40af" stroke-width="1.5"/>
+<text x="1017" y="588" fill="#5eead4" font-size="13" font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">DETAIL A (SCALE 2:1) — DRIVE, 608ZZ BEARING &amp; SAFETY STOP</text>
+<circle cx="885" cy="675" r="34" fill="#0f766e" fill-opacity="0.35" stroke="#5eead4" stroke-width="2"/>
+<circle cx="885" cy="675" r="22" fill="#071324" stroke="#94a3b8" stroke-width="2"/>
+<circle cx="885" cy="675" r="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+<circle cx="901.0" cy="675.0" r="4.2" fill="#e2e8f0"/>
+<circle cx="895.0" cy="687.5" r="4.2" fill="#e2e8f0"/>
+<circle cx="881.4" cy="690.6" r="4.2" fill="#e2e8f0"/>
+<circle cx="870.6" cy="681.9" r="4.2" fill="#e2e8f0"/>
+<circle cx="870.6" cy="668.1" r="4.2" fill="#e2e8f0"/>
+<circle cx="881.4" cy="659.4" r="4.2" fill="#e2e8f0"/>
+<circle cx="895.0" cy="662.5" r="4.2" fill="#e2e8f0"/>
+<text x="885" y="726" fill="#a7f3d0" font-size="10" font-family="Consolas, monospace" text-anchor="middle">608ZZ (8x22x7 mm)</text>
+<rect x="975" y="742" width="110" height="58" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+<text x="1030" y="768" fill="#a7f3d0" font-size="10" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">12V WORM-GEAR</text>
+<text x="1030" y="784" fill="#6ee7b7" font-size="9.5" font-family="Consolas, monospace" text-anchor="middle">30 RPM (&lt;40 dB)</text>
+<rect x="980" y="800" width="22" height="10" fill="#f59e0b"/><rect x="1058" y="800" width="22" height="10" fill="#f59e0b"/>
+<circle cx="1125" cy="770" r="22" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+<circle cx="1140" cy="756" r="5" fill="#f8fafc"/>
+<line x1="1140" y1="756" x2="1175" y2="655" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+<rect x="1152" y="635" width="60" height="22" rx="2" fill="url(#hatchSteel)" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="1125" y="810" fill="#6ee7b7" font-size="9.5" font-family="Consolas, monospace" text-anchor="middle">R=28mm CRANK + GUARD</text>
+<text x="1182" y="627" fill="#fde68a" font-size="9.5" font-family="Consolas, monospace" text-anchor="middle">BASKET LUG</text>
+
+  <g transform="translate(1255, 865)">
+    <rect width="317" height="167" fill="#091930" stroke="#38bdf8" stroke-width="1.8"/>
+    <line x1="0" y1="36" x2="317" y2="36" stroke="#38bdf8" stroke-width="1.2"/>
+    <line x1="0" y1="72" x2="317" y2="72" stroke="#38bdf8" stroke-width="1.0"/>
+    <line x1="0" y1="108" x2="317" y2="108" stroke="#38bdf8" stroke-width="1.0"/>
+    <line x1="0" y1="138" x2="317" y2="138" stroke="#38bdf8" stroke-width="1.0"/>
+    <line x1="158" y1="72" x2="158" y2="167" stroke="#38bdf8" stroke-width="1.0"/>
+
+    <text x="158" y="22" fill="#f8fafc" font-size="13" font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">SMART CRADLE — CONCEPT 4</text>
+    <text x="158" y="52" fill="#5eead4" font-size="10.5" font-family="Consolas, monospace" text-anchor="middle">CRCA MILD STEEL + 12mm PLYWOOD + ESP32</text>
+    <text x="158" y="65" fill="#94a3b8" font-size="9" font-family="Consolas, monospace" text-anchor="middle">BOM: ₹3,900 (≤₹4,500) | MASS: 13.0 kg (&lt;15 kg)</text>
+
+    <text x="8" y="86" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">SCALE</text>
+    <text x="8" y="100" fill="#e2e8f0" font-size="11" font-family="Consolas, monospace" font-weight="bold">1:10 (DETAIL 2:1)</text>
+    <text x="166" y="86" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">UNITS / TOL</text>
+    <text x="166" y="100" fill="#e2e8f0" font-size="11" font-family="Consolas, monospace" font-weight="bold">mm | ±1.5 mm</text>
+
+    <text x="8" y="121" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">STANDARDS REF</text>
+    <text x="8" y="133" fill="#fde68a" font-size="9.5" font-family="Consolas, monospace">16 CFR 1218 / ASTM F2194</text>
+    <text x="166" y="121" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">PROJECTION</text>
+    <text x="166" y="133" fill="#e2e8f0" font-size="9.5" font-family="Consolas, monospace">3RD ANGLE (ANSI)</text>
+
+    <text x="8" y="152" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">DWG NO.</text>
+    <text x="8" y="163" fill="#38bdf8" font-size="10" font-family="Consolas, monospace" font-weight="bold">SC-C4-ORTHO-01</text>
+    <text x="166" y="152" fill="#64748b" font-size="8.5" font-family="Consolas, monospace">REV / STATUS</text>
+    <text x="166" y="163" fill="#5eead4" font-size="10" font-family="Consolas, monospace" font-weight="bold">REV A — VERIFIED</text>
+  </g>
+
+
+  <g transform="translate(795, 865)">
+    <rect width="445" height="167" fill="#091930" stroke="#1e40af" stroke-width="1.4"/>
+    <text x="12" y="20" fill="#fde68a" font-size="11" font-family="Consolas, monospace" font-weight="bold">GENERAL ENGINEERING &amp; SAFETY NOTES (PDF PAGE 7 COMPLIANT):</text>
+    <text x="12" y="39" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">1. SLEEP SURFACE LOCKED STRICTLY FLAT (0° INCLINE); NO LOOSE/SOFT ITEMS.</text>
+    <text x="12" y="56" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">2. ROCKING LIMITED TO ±6° BY HARDWARE STEEL/RUBBER STOPS + PINCH GUARD.</text>
+    <text x="12" y="73" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">3. FRAME: 18G CRCA MS (25x25 mm), KNOCK-DOWN BOLTED, PVC ANTI-SLIP CAPS.</text>
+    <text x="12" y="90" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">4. ELECTRICAL: 12V DC (&lt;25W), GLASS FUSE, ABS BOX, 3S 18650 BMS (4-6h).</text>
+    <text x="12" y="107" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">5. FAIL-SAFE: POWER/NET LOSS OR E-STOP HALTS MOTOR; LOCAL ALERT REPEATS.</text>
+    <text x="12" y="124" fill="#cbd5e1" font-size="9.8" font-family="Consolas, monospace">6. TEST WITH WEIGHTED DUMMY &amp; RECORDINGS ONLY — NEVER A REAL INFANT.</text>
+    <text x="12" y="148" fill="#5eead4" font-size="9.8" font-family="Consolas, monospace">CAD FILES: smart_cradle_cad_blueprint.svg | smart_cradle_cad_sketch.dxf</text>
+  </g>
+</svg>

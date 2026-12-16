@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Cradle Digital Twin &amp; Interactive ESP32 Simulator (1×1×1 ft)</title>
+  <style>
+    :root {
+      --bg: #050b16;
+      --panel: #0b1528;
+      --panel-alt: #0f1d35;
+      --border: #1e3356;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --soft: #64748b;
+      --cyan: #38bdf8;
+      --teal: #14b8a6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+      --sans: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    /* Top Lab Bar */
+    .lab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 11, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.25);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-teal { background: rgba(20, 184, 166, 0.14); color: #5eead4; border-color: rgba(45, 212, 191, 0.35); }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+    .pill-rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+    .pill-cyan { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: #16294a; border-color: #355a93; }
+    .btn.active { background: #0d9488; border-color: #2dd4bf; color: #fff; }
+    .btn-primary { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .btn-primary:hover { background: #0d9488; }
+    .btn-amber { background: #78350f; border-color: #d97706; color: #fde68a; }
+    .btn-amber:hover { background: #92400e; }
+    .btn-rose { background: #881337; border-color: #e11d48; color: #ffe4e6; }
+    .btn-rose:hover { background: #9f1239; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Main Workspace Grid */
+    .lab-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+    }
+    .safety-banner {
+      background: rgba(120, 53, 15, 0.25);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .btn-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: #071020;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-stage {
+      position: relative;
+      background: #040914;
+      border: 1px solid #1a3052;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #stageCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+    .hud-overlay {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(5, 11, 22, 0.84);
+      border: 1px solid #1e3a5f;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 10.8px;
+      color: #7dd3fc;
+      pointer-events: none;
+    }
+    .hud-top-right {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: rgba(5, 11, 22, 0.84);
+      border: 1px solid #1e3a5f;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      pointer-events: none;
+      text-align: right;
+    }
+
+    .layer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .layer-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* Oscilloscope Canvas */
+    .scope-wrap {
+      margin-top: 12px;
+      background: #040914;
+      border: 1px solid #1a3052;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    #scopeCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Telemetry Readouts */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: #071020;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .kpi-k { font-size: 10.5px; text-transform: uppercase; color: var(--soft); font-weight: 700; }
+    .kpi-v { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+
+    /* Sliders & Switches */
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    @media (max-width: 560px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    .ctrl-box {
+      background: #071020;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .ctrl-box input[type="range"] {
+      width: 100%;
+      margin-top: 4px;
+      accent-color: #14b8a6;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (max-width: 560px) {
+      .scenario-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Caregiver Phone Mockup & JSON Inspector */
+    .phone-card {
+      background: #040914;
+      border: 2px solid #26436e;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .json-box {
+      background: #030711;
+      border: 1px solid #162844;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 10.8px;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-top: 6px;
+    }
+
+    /* Pinout Matrix & CSV Log */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 1024px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.8px;
+    }
+    @media (max-width: 640px) {
+      .pin-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .pin-cell {
+      background: #071020;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .log-box {
+      background: #030711;
+      border: 1px solid #162844;
+      border-radius: 8px;
+      padding: 8px 10px;
+      height: 205px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .log-row { padding: 2px 0; white-space: nowrap; border-bottom: 1px dashed #101d33; }
+    .log-ok { color: #5eead4; }
+    .log-alert { color: #fda4af; }
+  </style>
+</head>
+<body>
+
+  <header class="lab-bar">
+    <div class="brand">
+      <span class="pulse-dot"></span>
+      <span>Smart Cradle Digital Twin &amp; ESP32 Physics Simulator (1×1×1 ft)</span>
+      <span class="pill pill-cyan">Concept 4 • 294×276×293 mm • 2.595 kg</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span id="topStatePill" class="pill pill-teal">STATE: IDLE</span>
+      <button class="btn btn-sm" id="btnSoundFx" onclick="toggleAudioFx()">Audio FX: OFF</button>
+      <div class="btn-group">
+        <button class="btn btn-sm active" data-spd="1" onclick="setSimSpeed(1)">1× Real</button>
+        <button class="btn btn-sm" data-spd="5" onclick="setSimSpeed(5)">5×</button>
+        <button class="btn btn-sm" data-spd="20" onclick="setSimSpeed(20)">20× Fast</button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="index.html">← Complete Design &amp; BOM Report</a>
+    </div>
+  </header>
+
+  <main class="lab-wrap">
+    <div class="safety-banner">
+      <span><strong>PDF Page 7 Mandatory Supervision Notice:</strong> Assisting device only — never replaces adult supervision. Not a medical or SIDS/breathing monitor. Sleep surface locked 0° flat; travel limited by physical ±6° stops. Test with weighted dummy &amp; instruments only.</span>
+      <span style="font-family:var(--mono);">ESP32 Firmware: 20 kHz PWM | 45 ms/5 s Wetness Grid (≤33 µA) | 10-min Auto-Stop</span>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT STAGE: 3D CAD RIG / 3D ESP32 PCB / 2D KINEMATICS + LIVE OSCILLOSCOPE -->
+      <section class="panel">
+        <div class="panel-head">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="panel-title">Interactive Simulation Viewport</span>
+            <div class="btn-group">
+              <button class="btn btn-sm active" id="viewBtnCradle" onclick="setStageMode('cradle')">3D 1×1×1 ft Cradle</button>
+              <button class="btn btn-sm" id="viewBtnCircuit" onclick="setStageMode('circuit')">3D ESP32 PCB Probes</button>
+              <button class="btn btn-sm" id="viewBtnKinematics" onclick="setStageMode('kinematics')">2D Crank-Rocker CAD</button>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-sm active" data-cam="iso" onclick="setCam('iso')">Iso</button>
+            <button class="btn btn-sm" data-cam="front" onclick="setCam('front')">Front</button>
+            <button class="btn btn-sm" data-cam="side" onclick="setCam('side')">Right</button>
+            <button class="btn btn-sm" data-cam="top" onclick="setCam('top')">Top</button>
+            <button class="btn btn-sm" id="btnOrbit" onclick="toggleOrbit()">Orbit</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted);">
+            <span>Explode:</span>
+            <input type="range" id="rngExplode" min="0" max="100" value="0" style="width:95px;accent-color:#14b8a6;" oninput="setExplode(this.value)" />
+            <span id="lblExplode">0%</span>
+            <button class="btn btn-sm" onclick="zoomStage(1.12)">Zoom +</button>
+            <button class="btn btn-sm" onclick="zoomStage(0.89)">Zoom −</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="resetSimulation()">Reset Bench</button>
+            <button class="btn btn-sm" onclick="stepWetPulseNow()">Trigger 45ms Wet Pulse</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="stageCanvas" width="840" height="470"></canvas>
+          <div class="hud-top-right" id="stageHudRight">
+            Angle: +0.00° / ±6.00°<br>
+            Mattress Sleep Angle: 0.00° Flat<br>
+            COM Y: +0.0 mm (±128 mm stance)
+          </div>
+          <div class="hud-overlay" id="stageHudLeft">
+            Drag to Orbit • Scroll to Zoom • 294×276×293 mm ≤ 1 ft³
+          </div>
+        </div>
+
+        <div class="layer-bar" id="layerControls">
+          <label><input type="checkbox" checked onchange="setLayer('frame', this.checked)"> 12×12 CRCA Frame</label>
+          <label><input type="checkbox" checked onchange="setLayer('basket', this.checked)"> Frosted Acrylic &amp; Linen</label>
+          <label><input type="checkbox" checked onchange="setLayer('drive', this.checked)"> 12V Scotch-Yoke Drive</label>
+          <label><input type="checkbox" checked onchange="setLayer('safety', this.checked)"> ±6° Bumpers &amp; M6 Lock</label>
+          <label><input type="checkbox" checked onchange="setLayer('elec', this.checked)"> ESP32 Box, 3S 18650 &amp; Audio</label>
+          <label><input type="checkbox" checked onchange="setLayer('dims', this.checked)"> Labels &amp; Dimensions</label>
+        </div>
+
+        <!-- 4-Channel Real-Time Telemetry Scope -->
+        <div class="scope-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11.5px;">
+            <strong>4-Channel Real-Time Oscilloscope (30s Rolling Buffer)</strong>
+            <span style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">
+              <span style="color:#38bdf8;">■ Angle (°)</span> &nbsp;
+              <span style="color:#10b981;">■ PWM (%)</span> &nbsp;
+              <span style="color:#fbbf24;">■ Wetness mV (GPIO36)</span> &nbsp;
+              <span style="color:#f43f5e;">■ ±6° Stop / &lt;1450mV</span>
+            </span>
+          </div>
+          <canvas id="scopeCanvas" width="820" height="165"></canvas>
+        </div>
+      </section>
+
+      <!-- RIGHT CONSOLE: CONTROLS, SCENARIOS, TELEMETRY & CAREGIVER PHONE -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Hardware Switchboard &amp; Fault Injection</span>
+          <span class="pill pill-amber" id="timerBadge">AUTO-STOP: 10:00</span>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-k">20 kHz PWM / Motor</div>
+            <div class="kpi-v" id="kpiPwm">0% (0/255)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">K1 Relay / E-Stop</div>
+            <div class="kpi-v" id="kpiRelay">OPEN | SAFE</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">Acoustic @ 1 m</div>
+            <div class="kpi-v" id="kpiNoise">28.0 dBA (&lt;40)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">Bus V / Power Draw</div>
+            <div class="kpi-v" id="kpiPower">11.6V | 1.4W</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">3S 18650 Backup</div>
+            <div class="kpi-v" id="kpiBatt">96% (5.6 h)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">Total Mass (with Dummy)</div>
+            <div class="kpi-v" id="kpiMass">5.81 kg (&lt;15)</div>
+          </div>
+        </div>
+
+        <!-- Hardware Tactile Buttons -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn btn-primary" onclick="act('rock')">SW2: Rocking ON/OFF</button>
+          <button class="btn" onclick="act('lullaby')">DFPlayer Lullaby</button>
+          <button class="btn btn-amber" onclick="act('mains')">Toggle 12V SMPS / 18650</button>
+          <button class="btn btn-amber" onclick="act('wifi')">Toggle Wi-Fi Link</button>
+          <button class="btn btn-rose" onclick="act('estop')">SW1: NC E-Stop</button>
+          <button class="btn btn-amber" onclick="act('limit')">SW4: Bumper Limit</button>
+          <button class="btn btn-primary" onclick="act('ack')">SW3: Adult Ack</button>
+        </div>
+
+        <!-- Physical & Nursery Parameter Sliders -->
+        <div class="ctrl-grid">
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>DHT22 Temp</strong><span id="valTemp">26.4 °C</span></div>
+            <input type="range" id="inTemp" min="18" max="36" step="0.2" value="26.4" oninput="setInput('temp', this.value)" />
+          </div>
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>DHT22 Humidity</strong><span id="valRh">54 %</span></div>
+            <input type="range" id="inRh" min="35" max="95" step="1" value="54" oninput="setInput('rh', this.value)" />
+          </div>
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>Wetness Grid</strong><span id="valWet">DRY (10 MΩ)</span></div>
+            <input type="range" id="inWet" min="0" max="100" step="1" value="5" oninput="setInput('wetPct', this.value)" />
+          </div>
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>3S 18650 Battery SoC</strong><span id="valBattIn">96 %</span></div>
+            <input type="range" id="inBatt" min="5" max="100" step="1" value="96" oninput="setInput('batt', this.value)" />
+          </div>
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>Test Dummy Mass</strong><span id="valDummy">3.2 kg</span></div>
+            <input type="range" id="inDummy" min="0.5" max="6.8" step="0.1" value="3.2" oninput="setInput('dummy', this.value)" />
+          </div>
+          <div class="ctrl-box">
+            <div style="display:flex;justify-content:space-between;"><strong>Target PWM / Battery</strong><span id="valPwmTarget">45% | 96%</span></div>
+            <input type="range" id="inPwmTarget" min="25" max="80" step="1" value="45" oninput="setInput('pwmPct', this.value)" />
+          </div>
+        </div>
+
+        <!-- Guided Benchmark Scenarios -->
+        <div style="font-weight:700;font-size:12px;margin-top:8px;color:#7dd3fc;">One-Click Verification &amp; Stress Scenarios (Option 5 &amp; Stationary Base):</div>
+        <div class="scenario-grid">
+          <button class="btn btn-sm" onclick="runScenario('normal')">▶ 1. Smooth Rock + Lullaby</button>
+          <button class="btn btn-sm" onclick="runScenario('powercut')">⚡ 2. AC Cut → 3S 18650 UPS</button>
+          <button class="btn btn-sm" onclick="runScenario('wetness')">💧 3. Diaper Wetness Escalation</button>
+          <button class="btn btn-sm" onclick="runScenario('limit')">🛡 4. Stationary SW4 Bumper Limit</button>
+          <button class="btn btn-sm" onclick="runScenario('offline')">📡 5. Wi-Fi Drop + Offline SD Log</button>
+          <button class="btn btn-sm" onclick="runScenario('overdrive')">⚙ 6. Over-Speed → ±6° Stop Test</button>
+        </div>
+
+        <!-- Live Caregiver App & HTTP /status JSON -->
+        <div class="phone-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong style="font-size:12px;color:#f8fafc;">Caregiver Mobile App &amp; ESP32 BLE/Wi-Fi Telemetry</strong>
+            <span id="phoneLinkBadge" class="pill pill-teal">AP 192.168.4.1 / BLE Connected</span>
+          </div>
+          <div id="phoneBanner" style="font-size:12px;color:#a7f3d0;margin-bottom:6px;">
+            All systems nominal. Waiting for caregiver action.
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="act('rock')">App: Rock</button>
+            <button class="btn btn-sm" onclick="act('lullaby')">App: Lullaby</button>
+            <button class="btn btn-sm btn-amber" onclick="act('ack')">App: Acknowledge</button>
+            <button class="btn btn-sm" onclick="downloadCsv()">GET /log (CSV)</button>
+          </div>
+          <div class="json-box" id="liveJsonOut">{"state":"IDLE","pwm":0}</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM PANEL: LIVE 22-PIN GPIO MONITOR & MICROSD / SPIFFS CSV CONSOLE -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Live ESP32 Conflict-Free GPIO Pin State (<code>SC-C4-ELEC-01</code>)</span>
+          <span class="pill pill-cyan">GPIO12 Unused • ADC1 Wi-Fi Safe</span>
+        </div>
+        <div class="pin-grid" id="gpioPinGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Offline DS3231 + MicroSD / SPIFFS Log (<code>/cradle_log.csv</code>)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn btn-sm active" id="logFiltAll" onclick="setLogFilter('all')">All Events</button>
+            <button class="btn btn-sm" id="logFiltAlert" onclick="setLogFilter('alert')">Alerts Only</button>
+            <button class="btn btn-sm btn-primary" onclick="downloadCsv()">Export CSV</button>
+          </div>
+        </div>
+        <div class="log-box" id="csvConsole"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===================== 1. PHYSICAL & FIRMWARE CONSTANTS (MATCHES CAD & .INO) =====================
+    const SPEC = {
+      pivotY: 278.0,
+      lugY: 114.0,
+      crankR: 13.0,
+      stopMaxDeg: 6.0,
+      legHalfY: 128.0,
+      baseMassKg: 2.595,
+      wLimitMv: 1450,
+      tMin: 20.0,
+      tMax: 30.0,
+      rhMax: 75.0,
+      autoStopTotalSec: 600
+    };
+
+    const sim = {
+      speed: 1,
+      soundFx: false,
+      stateName: "IDLE",
+      rockingReq: false,
+      lullaby: false,
+      wetnessDetected: false,
+      envOutOfRange: false,
+      limitTripped: false,
+      estopTripped: false,
+      ackPending: false,
+      mainsPresent: true,
+      wifiOnline: true,
+      activeAlert: "NONE",
+
+      // Physics & electrical dynamics
+      pwm: 0,
+      targetPwm: 115,
+      angleDeg: 0,
+      angVelDegS: 0,
+      crankRad: 0,
+      strikeFlash: 0,
+      autoStopLeft: 600,
+      battPct: 96.0,
+      busVolts: 11.58,
+      currAmps: 0.12,
+      watts: 1.4,
+      noiseDba: 28.0,
+
+      // Environmental inputs
+      tempC: 26.4,
+      rhPct: 54,
+      wetPct: 5,
+      wetMv: 3260,
+      wetCapV: 0.0,
+      wetPulseActive: false,
+      wetPulseTimer: 0,
+      wetPeriodTimer: 4.5,
+      dummyKg: 3.2,
+
+      // UI & logging
+      alarmPhase: false,
+      alarmTick: 0,
+      simClockSec: 0,
+      scopeTick: 0,
+      logFilter: "all",
+      scopeBuf: [],
+      csvRows: ["timestamp,event,state,temp_c,rh_pct,wet_mv,mains,estop,limit_sw,ack_pending,alert"]
+    };
+
+    const stage = {
+      mode: "cradle",
+      yaw: -0.62,
+      pitch: 0.34,
+      zoom: 1.38,
+      explode: 0,
+      autoOrbit: false,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      layers: { frame: true, basket: true, drive: true, safety: true, elec: true, dims: true }
+    };
+
+    // ===================== 2. WEB AUDIO SYNTH (POLITE, TOGGLEABLE) =====================
+    let audioCtx = null;
+    let lastBeepAt = 0;
+    let lastNoteAt = 0;
+    let noteIdx = 0;
+    const LULLABY_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25, 392.0];
+
+    function toggleAudioFx() {
+      sim.soundFx = !sim.soundFx;
+      if (sim.soundFx && !audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended" && sim.soundFx) {
+        audioCtx.resume();
+      }
+      const btn = document.getElementById("btnSoundFx");
+      btn.textContent = sim.soundFx ? "Audio FX: ON" : "Audio FX: OFF";
+      btn.classList.toggle("active", sim.soundFx);
+    }
+
+    function playTone(freq, durSec, type, gainVal) {
+      if (!sim.soundFx || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durSec + 0.02);
+    }
+
+    // ===================== 3. VIEWPORT CONTROLS =====================
+    function setStageMode(m) {
+      stage.mode = m;
+      document.getElementById("viewBtnCradle").classList.toggle("active", m === "cradle");
+      document.getElementById("viewBtnCircuit").classList.toggle("active", m === "circuit");
+      document.getElementById("viewBtnKinematics").classList.toggle("active", m === "kinematics");
+      document.getElementById("layerControls").style.display = (m === "kinematics") ? "none" : "flex";
+      const hudLeft = document.getElementById("stageHudLeft");
+      if (m === "cradle") hudLeft.textContent = "Drag to Orbit • Scroll to Zoom • 294×276×293 mm ≤ 1 ft³ | ±6° Stops";
+      else if (m === "circuit") hudLeft.textContent = "Drag to Orbit • Scroll to Zoom • 3D ESP32 PCB (112×84×36 mm, 36 Parts)";
+      else hudLeft.textContent = "2D Y-Z Side Elevation • Pivot Z=278 mm • Crank R=13 mm • 0° Flat Floor";
+      setCam("iso");
+    }
+
+    function setCam(preset) {
+      stage.autoOrbit = false;
+      document.getElementById("btnOrbit").classList.remove("active");
+      document.querySelectorAll("[data-cam]").forEach(b => b.classList.toggle("active", b.dataset.cam === preset));
+      const base = stage.mode === "cradle" ? 1.38 : 3.9;
+      if (preset === "iso") { stage.yaw = -0.62; stage.pitch = 0.34; stage.zoom = base; }
+      else if (preset === "front") { stage.yaw = 0; stage.pitch = 0.04; stage.zoom = base * 1.06; }
+      else if (preset === "side") { stage.yaw = Math.PI / 2; stage.pitch = 0.04; stage.zoom = base * 1.1; }
+      else if (preset === "top") { stage.yaw = 0; stage.pitch = 1.48; stage.zoom = base * 1.04; }
+    }
+
+    function toggleOrbit() {
+      stage.autoOrbit = !stage.autoOrbit;
+      document.getElementById("btnOrbit").classList.toggle("active", stage.autoOrbit);
+    }
+
+    function setExplode(val) {
+      stage.explode = parseFloat(val) / 100;
+      document.getElementById("lblExplode").textContent = `${val}%`;
+    }
+
+    function zoomStage(f) {
+      const lo = stage.mode === "cradle" ? 0.65 : 1.8;
+      const hi = stage.mode === "cradle" ? 2.8 : 7.8;
+      stage.zoom = Math.max(lo, Math.min(hi, stage.zoom * f));
+    }
+
+    function setLayer(name, on) {
+      stage.layers[name] = on;
+    }
+
+    function setSimSpeed(s) {
+      sim.speed = s;
+      document.querySelectorAll("[data-spd]").forEach(b => b.classList.toggle("active", parseInt(b.dataset.spd, 10) === s));
+    }
+
+    // ===================== 4. STATE MACHINE & CSV LOGGING =====================
+    function refreshStateName() {
+      if (sim.estopTripped || sim.limitTripped) sim.stateName = "FAILSAFE_HALT";
+      else if (sim.ackPending) sim.stateName = "ALERT_ESCALATION";
+      else if (sim.rockingReq) sim.stateName = "SOOTHING";
+      else sim.stateName = "IDLE";
+    }
+
+    function pushCsvLog(tag, isAlert = false) {
+      refreshStateName();
+      const mm = String(Math.floor(sim.simClockSec / 60)).padStart(2, "0");
+      const ss = String(Math.floor(sim.simClockSec % 60)).padStart(2, "0");
+      const ts = `SIM+00:${mm}:${ss}`;
+      const row = `${ts},${tag},${sim.stateName},${sim.tempC.toFixed(1)},${sim.rhPct},${sim.wetMv},${sim.mainsPresent ? 1 : 0},${sim.estopTripped ? 1 : 0},${sim.limitTripped ? 1 : 0},${sim.ackPending ? 1 : 0},${sim.activeAlert}`;
+      sim.csvRows.push(row);
+      if (sim.csvRows.length > 300) sim.csvRows.splice(1, 1);
+
+      const el = document.getElementById("csvConsole");
+      const div = document.createElement("div");
+      div.className = "log-row " + (isAlert ? "log-alert" : "log-ok");
+      div.dataset.alert = isAlert ? "1" : "0";
+      div.textContent = row;
+      div.style.display = (sim.logFilter === "alert" && !isAlert) ? "none" : "block";
+      el.prepend(div);
+      while (el.children.length > 45) el.removeChild(el.lastChild);
+    }
+
+    function setLogFilter(mode) {
+      sim.logFilter = mode;
+      document.getElementById("logFiltAll").classList.toggle("active", mode === "all");
+      document.getElementById("logFiltAlert").classList.toggle("active", mode === "alert");
+      const rows = document.getElementById("csvConsole").children;
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].style.display = (mode === "alert" && rows[i].dataset.alert !== "1") ? "none" : "block";
+      }
+    }
+
+    function downloadCsv() {
+      const blob = new Blob([sim.csvRows.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cradle_log.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function triggerAlert(reason, haltMotor) {
+      sim.ackPending = true;
+      sim.activeAlert = reason;
+      if (haltMotor) {
+        sim.rockingReq = false;
+        sim.pwm = 0;
+      }
+      refreshStateName();
+      pushCsvLog(reason, true);
+    }
+
+    function stepWetPulseNow() {
+      sim.wetPulseActive = true;
+      sim.wetPulseTimer = 0.045;
+      sim.wetPeriodTimer = 5.0;
+      // R_wet drops nonlinearly with wetPct (0% dry = 10 MOhm, 100% soaked = 12 kOhm)
+      const rWetOhm = sim.wetPct < 10 ? 1e7 : Math.max(12000, 1e6 * Math.pow(0.012, (sim.wetPct - 10) / 90));
+      const vSettled = 3300 * (rWetOhm / (100000 + rWetOhm));
+      sim.wetMv = Math.round(vSettled);
+      if (sim.wetMv < SPEC.wLimitMv && !sim.wetnessDetected) {
+        sim.wetnessDetected = true;
+        triggerAlert("WETNESS_DETECTED", false);
+      }
+    }
+
+    function setInput(kind, raw) {
+      const v = parseFloat(raw);
+      if (kind === "temp") {
+        sim.tempC = v;
+        document.getElementById("valTemp").textContent = `${v.toFixed(1)} °C`;
+      } else if (kind === "rh") {
+        sim.rhPct = Math.round(v);
+        document.getElementById("valRh").textContent = `${sim.rhPct} %`;
+      } else if (kind === "wetPct") {
+        sim.wetPct = Math.round(v);
+        const rTxt = sim.wetPct < 10 ? "DRY (10 MΩ)" : sim.wetPct < 45 ? `DAMP (${sim.wetPct}%)` : `WET (${sim.wetPct}%)`;
+        document.getElementById("valWet").textContent = rTxt;
+        if (sim.wetPct >= 45) stepWetPulseNow();
+      } else if (kind === "batt") {
+        sim.battPct = v;
+        document.getElementById("valBattIn").textContent = `${Math.round(v)} %`;
+      } else if (kind === "dummy") {
+        sim.dummyKg = v;
+        document.getElementById("valDummy").textContent = `${v.toFixed(1)} kg`;
+      } else if (kind === "pwmPct") {
+        sim.targetPwm = Math.round((v / 100) * 255);
+      }
+      if (kind === "temp" || kind === "rh") {
+        const badEnv = sim.tempC < SPEC.tMin || sim.tempC > SPEC.tMax || sim.rhPct > SPEC.rhMax;
+        if (badEnv && !sim.envOutOfRange) {
+          sim.envOutOfRange = true;
+          triggerAlert("ENV_COMFORT_ALERT", false);
+        }
+      }
+    }
+
+    function act(cmd) {
+      if (cmd === "rock") {
+        if (sim.estopTripped || sim.limitTripped) {
+          pushCsvLog("ROCK_BLOCKED_SAFETY_INTERLOCK", true);
+        } else {
+          sim.rockingReq = !sim.rockingReq;
+          if (sim.rockingReq) sim.autoStopLeft = SPEC.autoStopTotalSec;
+          pushCsvLog(sim.rockingReq ? "BTN_ROCK_START" : "BTN_ROCK_STOP");
+        }
+      } else if (cmd === "lullaby") {
+        sim.lullaby = !sim.lullaby;
+        pushCsvLog(sim.lullaby ? "LULLABY_ON" : "LULLABY_OFF");
+      } else if (cmd === "mains") {
+        sim.mainsPresent = !sim.mainsPresent;
+        pushCsvLog(sim.mainsPresent ? "MAINS_12V_RESTORED" : "POWER_CUT_18650_BACKUP", !sim.mainsPresent);
+      } else if (cmd === "wifi") {
+        sim.wifiOnline = !sim.wifiOnline;
+        pushCsvLog(sim.wifiOnline ? "WIFI_LINK_RESTORED" : "WIFI_DROPPED_OFFLINE_SD", !sim.wifiOnline);
+      } else if (cmd === "estop") {
+        sim.estopTripped = !sim.estopTripped;
+        if (sim.estopTripped) {
+          sim.lullaby = false;
+          triggerAlert("ESTOP_HARD_CUTOFF", true);
+        } else {
+          pushCsvLog("ESTOP_RELEASED");
+        }
+      } else if (cmd === "limit") {
+        sim.limitTripped = !sim.limitTripped;
+        if (sim.limitTripped) triggerAlert("LIMIT_BUMPER_TRIP", true);
+        else pushCsvLog("LIMIT_BUMPER_RELEASED");
+      } else if (cmd === "ack") {
+        if (!sim.estopTripped && !sim.limitTripped) {
+          sim.ackPending = false;
+          sim.wetnessDetected = false;
+          sim.envOutOfRange = false;
+          sim.activeAlert = "NONE";
+          if (sim.wetPct >= 45) {
+            sim.wetPct = 5;
+            document.getElementById("inWet").value = "5";
+            document.getElementById("valWet").textContent = "DRY (10 MΩ)";
+            stepWetPulseNow();
+          }
+          if (sim.tempC < SPEC.tMin || sim.tempC > SPEC.tMax) {
+            sim.tempC = 26.4;
+            document.getElementById("inTemp").value = "26.4";
+            document.getElementById("valTemp").textContent = "26.4 °C";
+          }
+          if (sim.rhPct > SPEC.rhMax) {
+            sim.rhPct = 54;
+            document.getElementById("inRh").value = "54";
+            document.getElementById("valRh").textContent = "54 %";
+          }
+          pushCsvLog("ADULT_ACK_CLEAR");
+        } else {
+          pushCsvLog("ACK_DENIED_CLEAR_ESTOP_LIMIT", true);
+        }
+      }
+      refreshStateName();
+    }
+
+    function resetSimulation() {
+      sim.estopTripped = false;
+      sim.limitTripped = false;
+      sim.wetnessDetected = false;
+      sim.envOutOfRange = false;
+      sim.ackPending = false;
+      sim.rockingReq = false;
+      sim.lullaby = false;
+      sim.mainsPresent = true;
+      sim.wifiOnline = true;
+      sim.activeAlert = "NONE";
+      sim.pwm = 0;
+      sim.targetPwm = 115;
+      sim.angleDeg = 0;
+      sim.angVelDegS = 0;
+      sim.autoStopLeft = 600;
+      sim.tempC = 26.4;
+      sim.rhPct = 54;
+      sim.wetPct = 5;
+      sim.wetMv = 3260;
+      sim.dummyKg = 3.2;
+      sim.battPct = 96.0;
+      document.getElementById("inTemp").value = "26.4";
+      document.getElementById("valTemp").textContent = "26.4 °C";
+      document.getElementById("inRh").value = "54";
+      document.getElementById("valRh").textContent = "54 %";
+      document.getElementById("inWet").value = "5";
+      document.getElementById("valWet").textContent = "DRY (10 MΩ)";
+      document.getElementById("inBatt").value = "96";
+      document.getElementById("valBattIn").textContent = "96 %";
+      document.getElementById("inDummy").value = "3.2";
+      document.getElementById("valDummy").textContent = "3.2 kg";
+      document.getElementById("inPwmTarget").value = "45";
+      setSimSpeed(1);
+      pushCsvLog("BENCH_RESET");
+    }
+
+    function runScenario(id) {
+      resetSimulation();
+      if (id === "normal") {
+        setSimSpeed(5);
+        act("rock");
+        act("lullaby");
+      } else if (id === "powercut") {
+        act("rock");
+        act("mains");
+        setSimSpeed(5);
+      } else if (id === "wetness") {
+        act("rock");
+        document.getElementById("inWet").value = "75";
+        setInput("wetPct", 75);
+        document.getElementById("inRh").value = "84";
+        setInput("rh", 84);
+      } else if (id === "limit") {
+        act("rock");
+        act("limit");
+      } else if (id === "offline") {
+        act("rock");
+        act("wifi");
+        document.getElementById("inWet").value = "70";
+        setInput("wetPct", 70);
+      } else if (id === "overdrive") {
+        document.getElementById("inPwmTarget").value = "80";
+        setInput("pwmPct", 80);
+        act("rock");
+      }
+    }
+
+    // ===================== 5. PHYSICS & ELECTRICAL SOLVER (60 FPS) =====================
+    let prevRealMs = performance.now();
+    function stepPhysics(realDt) {
+      const dt = Math.min(0.05, realDt) * sim.speed;
+      sim.simClockSec += dt;
+
+      const canRock = sim.rockingReq && !sim.estopTripped && !sim.limitTripped;
+
+      // Soft-start 20 kHz PWM ramp (matches RAMP_STEP_MS = 30 ms, +3/-6 duty per step)
+      const rampRateUp = 100.0;
+      const rampRateDn = 200.0;
+      if (canRock) {
+        if (sim.pwm < sim.targetPwm) sim.pwm = Math.min(sim.targetPwm, sim.pwm + rampRateUp * dt);
+        else sim.pwm = Math.max(sim.targetPwm, sim.pwm - rampRateDn * dt);
+      } else {
+        sim.pwm = Math.max(0, sim.pwm - rampRateDn * dt);
+      }
+
+      // 10-min auto-stop safety countdown
+      if (canRock && sim.autoStopLeft > 0) {
+        sim.autoStopLeft = Math.max(0, sim.autoStopLeft - dt);
+        if (sim.autoStopLeft === 0) {
+          sim.rockingReq = false;
+          pushCsvLog("ROCK_AUTO_STOP_10MIN");
+        }
+      }
+
+      // Crank-rocker kinematics + inertial damping + physical +/-6 deg red stop arrest
+      const pwmFrac = sim.pwm / 255.0;
+      if (sim.pwm > 0 && !sim.estopTripped) {
+        const omegaRad = 3.14 * (sim.pwm / 115.0);
+        sim.crankRad += omegaRad * dt;
+        // Over-drive (> 65% duty) pushes slightly higher dynamic inertia against hardware stops
+        const ampScale = sim.pwm > 140 ? 4.6 + ((sim.pwm - 140) / 115) * 1.9 : 4.6 * (sim.pwm / 115.0);
+        const targetDeg = Math.sin(sim.crankRad) * ampScale;
+        const stiffness = 18.0 / (1.0 + 0.08 * sim.dummyKg);
+        const accel = (targetDeg - sim.angleDeg) * stiffness - sim.angVelDegS * 2.2;
+        sim.angVelDegS += accel * dt;
+        sim.angleDeg += sim.angVelDegS * dt;
+      } else {
+        // Free decay back to 0 deg flat equilibrium under gravity
+        const accel = -14.0 * sim.angleDeg - 4.2 * sim.angVelDegS;
+        sim.angVelDegS += accel * dt;
+        sim.angleDeg += sim.angVelDegS * dt;
+        if (Math.abs(sim.angleDeg) < 0.02 && Math.abs(sim.angVelDegS) < 0.05) {
+          sim.angleDeg = 0;
+          sim.angVelDegS = 0;
+        }
+      }
+
+      if (Math.abs(sim.angleDeg) >= SPEC.stopMaxDeg) {
+        sim.angleDeg = Math.sign(sim.angleDeg) * SPEC.stopMaxDeg;
+        sim.angVelDegS *= -0.25;
+        sim.strikeFlash = 1.0;
+      }
+      sim.strikeFlash = Math.max(0, sim.strikeFlash - realDt * 2.5);
+
+      // Pulsed 45 ms wetness sensor timer every 5.0 s
+      sim.wetPeriodTimer -= dt;
+      if (sim.wetPeriodTimer <= 0) {
+        stepWetPulseNow();
+      }
+      if (sim.wetPulseActive) {
+        sim.wetPulseTimer -= realDt;
+        const rWetOhm = sim.wetPct < 10 ? 1e7 : Math.max(12000, 1e6 * Math.pow(0.012, (sim.wetPct - 10) / 90));
+        const vTarget = 3.3 * (rWetOhm / (100000 + rWetOhm));
+        const tau = 0.010;
+        sim.wetCapV += (vTarget - sim.wetCapV) * (1 - Math.exp(-realDt / tau));
+        if (sim.wetPulseTimer <= 0) sim.wetPulseActive = false;
+      } else {
+        sim.wetCapV *= Math.exp(-realDt / 0.018);
+      }
+
+      // Electrical & thermal / acoustic model
+      const smpsV = 11.58; // 12.0V - 0.42V D1 1N5822 drop
+      const battV = 9.8 + (sim.battPct / 100) * 2.38 - 0.42;
+      const bmsCutoff = (!sim.mainsPresent && sim.battPct <= 0.1);
+      sim.busVolts = bmsCutoff ? 0.0 : (sim.mainsPresent ? smpsV : battV);
+      if (bmsCutoff && (sim.rockingReq || sim.pwm > 0)) {
+        sim.rockingReq = false;
+        sim.pwm = 0;
+        pushCsvLog("BMS_LOW_VOLTAGE_CUTOFF", true);
+      }
+      const motorW = sim.pwm > 0 ? (3.6 + 0.45 * sim.dummyKg) * (sim.pwm / 115) : 0;
+      const audioW = sim.lullaby ? 1.3 : 0;
+      const logicW = 1.4 + (sim.ackPending ? 0.25 : 0);
+      sim.watts = logicW + motorW + audioW;
+      sim.currAmps = sim.watts / Math.max(8.5, sim.busVolts);
+
+      if (!sim.mainsPresent && sim.battPct > 0) {
+        // 28.86 Wh usable ~25 Wh pack
+        sim.battPct = Math.max(0, sim.battPct - ((sim.watts / 25.0) * (dt / 3600.0)) * 100.0);
+      } else if (sim.mainsPresent && sim.battPct < 100) {
+        sim.battPct = Math.min(100, sim.battPct + 0.02 * dt);
+      }
+
+      sim.noiseDba = sim.pwm > 0 ? 31.2 + 4.4 * (sim.pwm / 115.0) + (sim.strikeFlash * 3.5) : 28.0;
+
+      // Alert Escalation Beep Phase + Web Audio
+      if (sim.ackPending) {
+        sim.alarmTick += realDt;
+        if (sim.alarmTick >= 0.75) {
+          sim.alarmTick = 0;
+          sim.alarmPhase = !sim.alarmPhase;
+          if (sim.alarmPhase && performance.now() - lastBeepAt > 700) {
+            lastBeepAt = performance.now();
+            playTone(2350, 0.14, "square", 0.045);
+          }
+        }
+      } else {
+        sim.alarmPhase = false;
+      }
+
+      if (sim.lullaby && !sim.estopTripped && performance.now() - lastNoteAt > 620) {
+        lastNoteAt = performance.now();
+        playTone(LULLABY_NOTES[noteIdx % LULLABY_NOTES.length], 0.45, "sine", 0.035);
+        noteIdx++;
+      }
+
+      // Scope sample every ~80ms
+      sim.scopeTick += realDt;
+      if (sim.scopeTick >= 0.08) {
+        sim.scopeTick = 0;
+        sim.scopeBuf.push({
+          angle: sim.angleDeg,
+          pwmPct: pwmFrac * 100,
+          wetLiveMv: sim.wetPulseActive ? sim.wetCapV * 1000 : sim.wetMv,
+          temp: sim.tempC
+        });
+        if (sim.scopeBuf.length > 260) sim.scopeBuf.shift();
+      }
+
+      if (stage.autoOrbit && !stage.dragging) {
+        stage.yaw += realDt * 0.45;
+      }
+      refreshStateName();
+    }
+
+    // ===================== 6. REALISTIC BLINN-PHONG 3D ENGINE + 2D MECHANICS + SCOPE =====================
+    function rotX(p, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+    }
+
+    function pivotPt(pt, rockDeg) {
+      if (!rockDeg) return pt;
+      const t = rotX([pt[0], pt[1] - SPEC.pivotY, pt[2]], rockDeg * Math.PI / 180);
+      return [t[0], t[1] + SPEC.pivotY, t[2]];
+    }
+
+    function camTransform(pt) {
+      const cy = Math.cos(stage.yaw), sy = Math.sin(stage.yaw);
+      const cp = Math.cos(stage.pitch), sp = Math.sin(stage.pitch);
+      const offY = stage.mode === "cradle" ? 136 : 16;
+      const x0 = pt[0], y0 = pt[1] - offY, z0 = pt[2];
+      const x1 = x0 * cy - z0 * sy;
+      const z1 = x0 * sy + z0 * cy;
+      const y2 = y0 * cp - z1 * sp;
+      const z2 = y0 * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function projectCam(camPt, w, h) {
+      const focal = stage.mode === "cradle" ? 980 : 560;
+      const persp = focal / (focal - camPt[2] * 0.50);
+      return { x: w * 0.5 + camPt[0] * stage.zoom * persp, y: h * 0.54 - camPt[1] * stage.zoom * persp, z: camPt[2] };
+    }
+
+    function addPoly(faces, pts, rgb, opt = {}) {
+      const { alpha = 1.0, specPow = 20, specInt = 0.25, bothSides = false, edge = null, rockDeg = 0, unlit = false } = opt;
+      const xPts = rockDeg ? pts.map(p => pivotPt(p, rockDeg)) : pts;
+      faces.push({ pts: xPts, rgb, alpha, specPow, specInt, bothSides, edge, unlit });
+    }
+
+    // Outward-facing CCW box quads for correct backface culling
+    function addSolidBox(faces, cx, cy, cz, dx, dy, dz, rgb, opt = {}) {
+      const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+      const v = [
+        [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+        [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+        [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+        [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]
+      ];
+      // Outward normals verified via (v1-v0)x(v2-v0) in standard RH X-right, Y-up, Z-toward-viewer
+      const quads = [
+        [4, 5, 6, 7], // +Z front
+        [1, 0, 3, 2], // -Z back
+        [5, 1, 2, 6], // +X right
+        [0, 4, 7, 3], // -X left
+        [3, 7, 6, 2], // +Y top
+        [0, 1, 5, 4]  // -Y bottom
+      ];
+      quads.forEach(q => addPoly(faces, q.map(i => v[i]), rgb, opt));
+    }
+
+    // 3D Solid Tube / Strut along arbitrary axis (for realistic CRCA frame legs, connecting rod & cross ties)
+    function addStrut(faces, p1, p2, w, rgb, opt = {}) {
+      const vx = p2[0] - p1[0], vy = p2[1] - p1[1], vz = p2[2] - p1[2];
+      const len = Math.hypot(vx, vy, vz);
+      if (len < 1e-4) return;
+      const d = [vx / len, vy / len, vz / len];
+      const ref = Math.abs(d[0]) < 0.85 ? [1, 0, 0] : [0, 1, 0];
+      let u = [d[1]*ref[2]-d[2]*ref[1], d[2]*ref[0]-d[0]*ref[2], d[0]*ref[1]-d[1]*ref[0]];
+      const ul = Math.hypot(u[0], u[1], u[2]);
+      u = [u[0]/ul * w/2, u[1]/ul * w/2, u[2]/ul * w/2];
+      const v = [(d[1]*u[2]-d[2]*u[1]), (d[2]*u[0]-d[0]*u[2]), (d[0]*u[1]-d[1]*u[0])];
+      const mkRing = (c) => [
+        [c[0]-u[0]-v[0], c[1]-u[1]-v[1], c[2]-u[2]-v[2]],
+        [c[0]+u[0]-v[0], c[1]+u[1]-v[1], c[2]+u[2]-v[2]],
+        [c[0]+u[0]+v[0], c[1]+u[1]+v[1], c[2]+u[2]+v[2]],
+        [c[0]-u[0]+v[0], c[1]-u[1]+v[1], c[2]-u[2]+v[2]]
+      ];
+      const a = mkRing(p1), b = mkRing(p2);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        addPoly(faces, [a[i], a[j], b[j], b[i]], rgb, opt);
+      }
+      addPoly(faces, [a[3], a[2], a[1], a[0]], rgb, opt);
+      addPoly(faces, [b[0], b[1], b[2], b[3]], rgb, opt);
+    }
+
+    // Smooth 3D Cylinder along axis "x", "y", or "z"
+    function addCyl(faces, cx, cy, cz, axis, r, len, segs, rgb, opt = {}) {
+      const h = len / 2;
+      const ring = (pos) => {
+        const arr = [];
+        for (let i = 0; i < segs; i++) {
+          const th = (i / segs) * Math.PI * 2;
+          const ca = Math.cos(th) * r, sa = Math.sin(th) * r;
+          if (axis === "x") arr.push([cx + pos, cy + ca, cz + sa]);
+          else if (axis === "y") arr.push([cx + ca, cy + pos, cz + sa]);
+          else arr.push([cx + ca, cy + sa, cz + pos]);
+        }
+        return arr;
+      };
+      const r0 = ring(-h), r1 = ring(h);
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        addPoly(faces, [r0[i], r0[j], r1[j], r1[i]], rgb, opt);
+      }
+      addPoly(faces, [...r0].reverse(), rgb, opt);
+      addPoly(faces, r1, rgb, opt);
+    }
+
+    function draw3DCradle(faces, decals, labels) {
+      const ex = stage.explode;
+      const rock = sim.angleDeg;
+
+      // Studio Materials Palette
+      const MAT_STEEL  = [48, 58, 74];     // Powder-coated charcoal steel
+      const MAT_ALU    = [182, 194, 208];  // Brushed aluminum / bearings
+      const MAT_BRASS  = [212, 162, 74];   // Machined brass hardware
+      const MAT_RUBBER = [32, 37, 46];     // Matte elastomer feet
+      const MAT_STOP   = sim.strikeFlash > 0.2 ? [250, 204, 21] : [215, 42, 74];
+      const MAT_PMMA   = [192, 226, 248];  // Frosted-edge translucent acrylic
+      const MAT_COTTON = [242, 236, 224];  // Warm natural woven cotton
+      const MAT_ABS    = [34, 43, 58];     // Satin graphite electronics ABS
+      const MAT_CELL   = [16, 148, 102];   // 18650 Li-ion sage green
+
+      // Studio ground disc + soft under-foot contact shadows
+      const floorRing = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        floorRing.push([Math.cos(a) * 195, -0.5, Math.sin(a) * 175]);
+      }
+      addPoly(faces, floorRing, [15, 25, 42], { alpha: 0.72, unlit: true, bothSides: true });
+      [[-137,-128],[-137,128],[137,-128],[137,128]].forEach(fp => {
+        const sh = [];
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          sh.push([fp[0] + Math.cos(a) * 18, 0.2, fp[1] + Math.sin(a) * 18]);
+        }
+        addPoly(faces, sh, [3, 6, 12], { alpha: 0.72, unlit: true, bothSides: true });
+      });
+
+      // 1. 12x12 CRCA Steel Stationary A-Frame
+      if (stage.layers.frame) {
+        [
+          [[-137, 5, -128], [-137, 278, -4]], [[-137, 5, 128], [-137, 278, 4]],
+          [[137, 5, -128], [137, 278, -4]],   [[137, 5, 128], [137, 278, 4]],
+          [[-137, 48, -108], [137, 48, -108]], [[-137, 48, 108], [137, 48, 108]],
+          [[-137, 48, -108], [-137, 48, 108]], [[137, 48, -108], [137, 48, 108]],
+          [[-52, 48, -108], [-52, 48, 108]],   [[46, 48, -108], [46, 48, 108]]
+        ].forEach(b => addStrut(faces, b[0], b[1], 12, MAT_STEEL, { specPow: 24, specInt: 0.25 }));
+
+        // Contoured anti-slip feet & top apex pillow saddles
+        [[-137,-128],[-137,128],[137,-128],[137,128]].forEach(fp => {
+          addSolidBox(faces, fp[0], 4, fp[1], 20, 8, 20, MAT_RUBBER, { specPow: 6, specInt: 0.08 });
+        });
+        [-137, 137].forEach(fx => {
+          addCyl(faces, fx - Math.sign(fx) * 8, SPEC.pivotY, 0, "x", 15, 4, 14, MAT_STEEL, { specPow: 28, specInt: 0.3 });
+          addSolidBox(faces, fx - Math.sign(fx) * 8, SPEC.pivotY - 12, 0, 4, 18, 30, MAT_STEEL, { specPow: 24, specInt: 0.2 });
+        });
+      }
+
+      const bOff = ex * 52;
+      // 2. Drive: Flanged 608ZZ Bearings, Motor Barrel, Brass Crank, Roller in Scotch-Yoke, Guard
+      if (stage.layers.drive) {
+        [-125, 125].forEach(bx => {
+          addCyl(faces, bx, SPEC.pivotY, 0, "x", 11, 7, 14, MAT_ALU, { specPow: 44, specInt: 0.55 });
+          addCyl(faces, bx - Math.sign(bx) * 2, SPEC.pivotY, 0, "x", 4, 14, 10, [220, 228, 238], { specPow: 55, specInt: 0.65 });
+        });
+        [-119, 119].forEach(hx => {
+          const bot = pivotPt([hx, 174 + bOff, 0], rock);
+          addStrut(faces, [hx, SPEC.pivotY, 0], bot, 7, MAT_ALU, { specPow: 38, specInt: 0.42 });
+          const br = pivotPt([hx - Math.sign(hx) * 3, 186 + bOff, 0], rock);
+          addSolidBox(faces, br[0], br[1], br[2], 6, 8, 18, MAT_ALU, { specPow: 34, specInt: 0.35, rockDeg: 0 });
+        });
+
+        // Motor Cylinder + Cast Aluminum Worm Gearbox + Brass Crank + Chrome Rod + Bronze Roller
+        addSolidBox(faces, -68, 55.5 - ex * 16, -48, 48, 3, 44, MAT_RUBBER, { specPow: 6, specInt: 0.08 });
+        addCyl(faces, -82, 75 - ex * 16, -48, "x", 12.5, 34, 14, [42, 52, 66], { specPow: 32, specInt: 0.4 });
+        addCyl(faces, -100, 75 - ex * 16, -48, "x", 11, 4, 12, MAT_BRASS, { specPow: 48, specInt: 0.6 });
+        addSolidBox(faces, -54, 75 - ex * 16, -48, 22, 36, 32, MAT_ALU, { specPow: 40, specInt: 0.45 });
+        addCyl(faces, -32, 75 - ex * 16, -48, "x", 16.5, 4, 16, MAT_BRASS, { specPow: 46, specInt: 0.55 });
+
+        const pinZ = -48 + Math.sin(sim.crankRad) * SPEC.crankR;
+        const pinY = 75 - ex * 16 + Math.cos(sim.crankRad) * SPEC.crankR;
+        const rollerP = [-27.5, 113.5 + bOff, 0];
+        addStrut(faces, [-27.5, pinY, pinZ], rollerP, 4.5, MAT_ALU, { specPow: 48, specInt: 0.6 });
+        addCyl(faces, rollerP[0], rollerP[1], rollerP[2], "x", 2.8, 7, 10, MAT_BRASS, { specPow: 50, specInt: 0.65 });
+        // Smoked Acrylic Guard
+        addSolidBox(faces, -31, 81 - ex * 8, -33, 20, 52, 74, [120, 142, 168], { alpha: 0.22, bothSides: true, specPow: 42, specInt: 0.45 });
+      }
+
+      // 3. Ergonomic Scalloped Frosted-Acrylic Bassinet + Quilted Cotton Mattress + Yoke
+      if (stage.layers.basket) {
+        const mOff = ex * 98;
+        const fOpt = { alpha: 0.36, bothSides: true, specPow: 48, specInt: 0.55, rockDeg: rock, edge: "rgba(218,240,255,0.6)" };
+        const zBase = 126 + bOff, zWallBot = 128 + bOff;
+
+        // 4mm Acrylic Base Plate
+        addSolidBox(faces, 0, zBase, 0, 232, 4, 148, MAT_PMMA, { ...fOpt, alpha: 0.44 });
+
+        // Curved Scalloped Front & Rear Acrylic Walls (dip arch in middle for nursery reach-in!)
+        const segs = 12;
+        [-72, 72].forEach(wz => {
+          for (let i = 0; i < segs; i++) {
+            const x0 = -116 + (i / segs) * 232;
+            const x1 = -116 + ((i + 1) / segs) * 232;
+            const profileY = (x) => {
+              const u = Math.abs(x) / 116.0;
+              const arch = u < 0.58 ? -14.0 * Math.cos((u / 0.58) * Math.PI * 0.5) : 0;
+              const corner = u > 0.88 ? -8.0 * Math.pow((u - 0.88) / 0.12, 2) : 0;
+              return zWallBot + 96 + arch + corner;
+            };
+            const y0t = profileY(x0), y1t = profileY(x1);
+            addPoly(faces, [[x0, zWallBot, wz], [x1, zWallBot, wz], [x1, y1t, wz], [x0, y0t, wz]], MAT_PMMA, fOpt);
+          }
+          // Capsule ventilation slots on outer wall faces
+          for (let sx = -77; sx <= 77; sx += 22) {
+            addPoly(faces, [[sx-3.5, zWallBot+20, wz], [sx+3.5, zWallBot+20, wz], [sx+3.5, zWallBot+56, wz], [sx-3.5, zWallBot+56, wz]], [215, 238, 252], { alpha: 0.25, unlit: true, bothSides: true, rockDeg: rock, edge: "rgba(186,230,253,0.75)" });
+          }
+        });
+        // End Panels (with symmetric capsule vents)
+        [-114, 114].forEach(wx => {
+          addPoly(faces, [[wx, zWallBot, -70], [wx, zWallBot, 70], [wx, zWallBot + 94, 70], [wx, zWallBot + 94, -70]], MAT_PMMA, fOpt);
+        });
+
+        // Quilted Natural Cream Cotton Mattress + Stitched Contour Piping (0.00 deg flat!)
+        addSolidBox(faces, 0, 138 + mOff, 0, 218, 18, 134, MAT_COTTON, { specPow: 6, specInt: 0.08, rockDeg: rock, edge: "rgba(205,196,180,0.6)" });
+        addSolidBox(faces, 0, 147.5 + mOff, 0, 208, 2, 124, [250, 247, 240], { specPow: 4, specInt: 0.05, rockDeg: rock, edge: "rgba(180,170,152,0.5)" });
+
+        // Wetness grid strip beneath mattress + exterior DHT22 pod
+        const wCol = sim.wetnessDetected ? [239, 68, 68] : (sim.wetPulseActive ? [245, 158, 11] : [56, 189, 248]);
+        for (let i = -2; i <= 2; i++) {
+          const pa = pivotPt([i * 34, 128.5 + mOff * 0.65, -48], rock);
+          const pb = pivotPt([i * 34 + 12, 128.5 + mOff * 0.65, 48], rock);
+          addStrut(faces, pa, pb, 1.5, wCol, { unlit: true });
+        }
+        addSolidBox(faces, -119, 166 + bOff, 58, 7, 18, 14, [241, 245, 249], { specPow: 12, specInt: 0.2, rockDeg: rock });
+
+        // Scotch-Yoke Drive Fork on basket underside
+        addSolidBox(faces, -27.5, 122 + bOff, 0, 12, 4, 54, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+        addSolidBox(faces, -27.5, 115 + bOff, -25.5, 12, 10, 3, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+        addSolidBox(faces, -27.5, 115 + bOff, 25.5, 12, 10, 3, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+      }
+
+      // 4. Low-Profile Hardware ±6 deg Stops & Knurled M6 Flat-Lock Shaft
+      if (stage.layers.safety) {
+        [-123, 123].forEach(sx => {
+          [-20, 20].forEach(sz => {
+            addSolidBox(faces, sx, 212, sz, 10, 9, 4, MAT_STOP, { specPow: 16, specInt: 0.2 });
+          });
+        });
+        addCyl(faces, 0, 84 + ex * 18, 0, "y", 3, 60, 10, MAT_ALU, { specPow: 46, specInt: 0.55 });
+        addCyl(faces, 0, 36, 0, "y", 10, 10, 14, MAT_ABS, { specPow: 22, specInt: 0.3 });
+      }
+
+      // 5. Cutaway Matte-Charcoal ESP32 Box, Green PCB, 3x 18650 Cells, Round Acoustic Speaker (NO HC-SR04!)
+      if (stage.layers.elec) {
+        const eOff = ex * 38;
+        const ledCol = (sim.estopTripped || (sim.ackPending && sim.alarmPhase)) ? [239, 68, 68] : (sim.limitTripped ? [245, 158, 11] : [16, 185, 129]);
+        addSolidBox(faces, 62, 71 + eOff * 0.4, 0, 112, 34, 76, MAT_ABS, { specPow: 16, specInt: 0.22 });
+        addSolidBox(faces, 62, 89 + eOff * 0.9, 0, 111, 2, 75, [196, 224, 245], { alpha: 0.28, bothSides: true, specPow: 45, specInt: 0.5 });
+        addSolidBox(faces, 62, 62 + eOff * 0.4, 0, 104, 2, 68, [22, 110, 56], { specPow: 22, specInt: 0.3 });
+        addCyl(faces, 95, 76 + eOff * 0.4, 40, "z", 3, 6, 10, ledCol, { unlit: true });
+        addCyl(faces, 32 + 62, 76 + eOff * 0.4, 41, "z", 7.5, 9, 12, [220, 38, 38], { specPow: 28, specInt: 0.35 });
+
+        // Under-deck 3 individual cylindrical 18650 cells + holder + green BMS
+        addSolidBox(faces, 62, 22.8 - ex * 14, 0, 68, 2, 58, MAT_ABS, { specPow: 12, specInt: 0.15 });
+        [-18.5, 0, 18.5].forEach(cy => {
+          addCyl(faces, 62, 33 - ex * 14, cy, "x", 8.8, 65, 12, MAT_CELL, { specPow: 34, specInt: 0.4 });
+        });
+        // Round Acoustic 3W Lullaby Speaker Pod
+        addCyl(faces, -72, 65 + eOff * 0.3, 48, "y", 21, 22, 16, MAT_ABS, { specPow: 18, specInt: 0.25 });
+        addCyl(faces, -72, 76.8 + eOff * 0.3, 48, "y", 15.5, 1.5, 16, MAT_ALU, { specPow: 45, specInt: 0.55 });
+      }
+
+      if (stage.layers.dims) {
+        decals.push([[-147, 2, 152], [147, 2, 152], "#38bdf8"]);
+        labels.push({ p: [0, 12, 165], txt: "294 mm", col: "#7dd3fc" });
+        decals.push([[162, 2, -138], [162, 2, 138], "#38bdf8"]);
+        labels.push({ p: [180, 12, 0], txt: "276 mm", col: "#7dd3fc" });
+        decals.push([[-162, 0, 0], [-162, 293, 0], "#38bdf8"]);
+        labels.push({ p: [-186, 155, 0], txt: "293 mm", col: "#7dd3fc" });
+      }
+    }
+
+    function draw3DCircuit(faces, decals, labels) {
+      const ex = stage.explode;
+      const floorRing = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        floorRing.push([Math.cos(a) * 85, -0.5, Math.sin(a) * 65]);
+      }
+      addPoly(faces, floorRing, [15, 25, 42], { alpha: 0.72, unlit: true, bothSides: true });
+      const pcbY = 9, cLift = ex * 20, lLift = ex * 44;
+
+      if (stage.layers.frame) {
+        addSolidBox(faces, 0, 1.5, 0, 112, 3, 76, [30, 41, 59], { specPow: 18, specInt: 0.25 });
+        addSolidBox(faces, 0, 18, -36.5, 112, 30, 3, [30, 41, 59], { specPow: 18, specInt: 0.2 });
+        addSolidBox(faces, -54.5, 18, 0, 3, 30, 70, [30, 41, 59], { specPow: 18, specInt: 0.2 });
+        addSolidBox(faces, 54.5, 18, 0, 3, 30, 70, [30, 41, 59], { alpha: 0.55, specPow: 18, specInt: 0.2 });
+        addSolidBox(faces, 0, 18, 36.5, 112, 30, 3, [30, 41, 59], { alpha: 0.40, bothSides: true, specPow: 18, specInt: 0.2 });
+        addSolidBox(faces, 0, 9.8, 0, 106, 1.6, 70, [22, 108, 56], { specPow: 24, specInt: 0.28 });
+        addSolidBox(faces, 0, 34.5 + lLift, 0, 111, 2, 75, [192, 226, 248], { alpha: 0.26, bothSides: true, specPow: 48, specInt: 0.55 });
+      }
+      if (stage.layers.basket) {
+        addSolidBox(faces, -21, pcbY + 8 + cLift, 15, 51, 2.2, 26, [24, 31, 44], { specPow: 22, specInt: 0.3 });
+        addSolidBox(faces, -36, pcbY + 11 + cLift, 15, 16, 3.2, 18, [202, 212, 224], { specPow: 52, specInt: 0.65 });
+        addSolidBox(faces, 2, pcbY + 11 + cLift, 15, 5.5, 3, 7.5, [182, 192, 206], { specPow: 46, specInt: 0.55 });
+        addSolidBox(faces, -21, pcbY + 4.5 + cLift, 26, 38, 5, 2.2, [216, 172, 54], { specPow: 48, specInt: 0.6 });
+        addSolidBox(faces, -21, pcbY + 4.5 + cLift, 4, 38, 5, 2.2, [216, 172, 54], { specPow: 48, specInt: 0.6 });
+        labels.push({ p: [-21, pcbY + 21 + cLift, 15], txt: "ESP32 (Wi-Fi/BLE)", col: "#5eead4" });
+      }
+      if (stage.layers.drive) {
+        addSolidBox(faces, -27, pcbY + 4 + cLift, -19, 43, 5, 21, [32, 88, 196], { specPow: 24, specInt: 0.28 });
+        addCyl(faces, -22, pcbY + 10 + cLift, -19, "y", 6, 7.5, 14, [184, 96, 32], { specPow: 42, specInt: 0.45 });
+        addCyl(faces, -2, pcbY + 7 + cLift, -14, "y", 4.5, 12, 12, [45, 56, 72], { specPow: 32, specInt: 0.4 });
+        addCyl(faces, 22, pcbY + 9 + cLift, -9, "y", 5.5, 16, 12, [28, 36, 48], { specPow: 32, specInt: 0.4 });
+        addCyl(faces, 44, pcbY + 6 + cLift, -16, "z", 2.5, 20, 10, [214, 196, 120], { specPow: 48, specInt: 0.6 });
+        labels.push({ p: [-27, pcbY + 18 + cLift, -19], txt: "LM2596 5V", col: "#7dd3fc" });
+      }
+      if (stage.layers.safety) {
+        const k1 = sim.pwm > 0;
+        addSolidBox(faces, 37, pcbY + 8 + cLift, 20, 19, 14, 15, k1 ? [16, 185, 129] : [37, 99, 235], { specPow: 28, specInt: 0.35 });
+        addSolidBox(faces, 10, pcbY + 9 + cLift, -14, 15, 16, 8, k1 ? [5, 150, 105] : [64, 76, 94], { specPow: 30, specInt: 0.35 });
+        addSolidBox(faces, 10, pcbY + 12 + cLift, -8, 16, 18, 4, [16, 185, 129], { specPow: 42, specInt: 0.5 });
+        labels.push({ p: [37, pcbY + 21 + cLift, 20], txt: k1 ? "K1 CLOSE" : "K1 OPEN", col: k1 ? "#6ee7b7" : "#fda4af" });
+        labels.push({ p: [10, pcbY + 24 + cLift, -12], txt: `PWM ${Math.round((sim.pwm/255)*100)}%`, col: "#34d399" });
+      }
+      if (stage.layers.elec) {
+        addSolidBox(faces, 13, pcbY + 5 + cLift, 17, 20, 6, 21, [20, 26, 38], { specPow: 20, specInt: 0.25 });
+        addSolidBox(faces, 32, pcbY + 5 + cLift, -26, 16, 6, 8, [30, 82, 192], { specPow: 22, specInt: 0.25 });
+        addCyl(faces, 32, pcbY + 9 + cLift, -26, "y", 5.5, 3, 14, [215, 224, 235], { specPow: 58, specInt: 0.7 });
+        addSolidBox(faces, -40, pcbY + 5 + cLift, -2, 22, 6, 16, [30, 82, 192], { specPow: 22, specInt: 0.25 });
+        addCyl(faces, 32, 20, 41, "z", 7.5, 9, 12, sim.estopTripped ? [244, 63, 94] : [215, 35, 35], { specPow: 30, specInt: 0.35 });
+        addCyl(faces, 8, 20, 41, "z", 6.0, 8, 12, sim.alarmPhase ? [245, 158, 11] : [22, 30, 44], { specPow: 20, specInt: 0.25 });
+        addCyl(faces, -40, 20, 41, "z", 2.5, 6, 10, (sim.estopTripped || sim.alarmPhase) ? [239, 68, 68] : [127, 29, 29], { unlit: true });
+        labels.push({ p: [32, 32, 43], txt: sim.estopTripped ? "E-STOP TRIP!" : "SW1 E-STOP", col: "#fda4af" });
+      }
+      if (stage.layers.dims) {
+        labels.push({ p: [0, 3, 52], txt: `Bus: ${sim.busVolts.toFixed(2)}V | 112×84×36 mm`, col: "#7dd3fc" });
+      }
+    }
+
+    function draw2DKinematics(ctx, w, h) {
+      // Side Elevation (Y-Z plane) scaled to fill viewport clearly
+      const scale = Math.min(w / 420, h / 345);
+      const ox = w * 0.5, oy = h - 32;
+      const toPx = (yMm, zMm) => [ox + yMm * scale, oy - zMm * scale];
+
+      ctx.strokeStyle = "#10233f";
+      ctx.lineWidth = 1;
+      for (let g = -160; g <= 160; g += 40) {
+        const a = toPx(g, 0), b = toPx(g, 305);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+      for (let z = 0; z <= 300; z += 50) {
+        const a = toPx(-180, z), b = toPx(180, z);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+
+      const fL = toPx(-128, 3), fR = toPx(128, 3), piv = toPx(0, SPEC.pivotY);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(fL[0], fL[1]); ctx.lineTo(piv[0], piv[1]); ctx.lineTo(fR[0], fR[1]);
+      ctx.stroke();
+
+      const dL = toPx(-108, 48), dR = toPx(108, 48);
+      ctx.beginPath(); ctx.moveTo(dL[0], dL[1]); ctx.lineTo(dR[0], dR[1]); ctx.stroke();
+
+      [-17.9, 17.9].forEach(sy => {
+        const bp = toPx(sy, 212);
+        ctx.fillStyle = sim.strikeFlash > 0.2 ? "#fbbf24" : "#e11d48";
+        ctx.fillRect(bp[0] - 5, bp[1] - 7, 10, 14);
+      });
+
+      const rad = sim.angleDeg * Math.PI / 180;
+      const rotPt = (y, z) => {
+        const dy = y, dz = z - SPEC.pivotY;
+        return toPx(dy * Math.cos(rad) - dz * Math.sin(rad), SPEC.pivotY + dy * Math.sin(rad) + dz * Math.cos(rad));
+      };
+
+      const p1 = rotPt(-74, 124), p2 = rotPt(74, 124), p3 = rotPt(74, 224), p4 = rotPt(-74, 224);
+      ctx.fillStyle = "rgba(186,230,253,0.18)";
+      ctx.strokeStyle = "#7dd3fc";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      const m1 = rotPt(-68, 128), m2 = rotPt(68, 128), m3 = rotPt(68, 148), m4 = rotPt(-68, 148);
+      ctx.fillStyle = "rgba(244,239,230,0.90)";
+      ctx.beginPath();
+      ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.lineTo(m3[0], m3[1]); ctx.lineTo(m4[0], m4[1]);
+      ctx.closePath();
+      ctx.fill();
+
+      const cy = -48 + Math.sin(sim.crankRad) * SPEC.crankR;
+      const cz = 75 + Math.cos(sim.crankRad) * SPEC.crankR;
+      const cCenter = toPx(-48, 75), cPin = toPx(cy, cz), lugPt = rotPt(0, 113.5);
+      ctx.strokeStyle = "#d4a24a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cCenter[0], cCenter[1], SPEC.crankR * scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cCenter[0], cCenter[1]); ctx.lineTo(cPin[0], cPin[1]); ctx.lineTo(lugPt[0], lugPt[1]); ctx.stroke();
+
+      const comY = Math.sin(rad) * (SPEC.pivotY - 138);
+      const comPx = toPx(comY, 138), floorPx = toPx(comY, 0);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.beginPath(); ctx.moveTo(comPx[0], comPx[1]); ctx.lineTo(floorPx[0], floorPx[1]); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "bold 11.5px Consolas, monospace";
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(`Stationary A-Frame (Stance ±128 mm) | Crank R=13 mm | COM Y=${comY.toFixed(1)} mm`, 16, 24);
+      ctx.fillStyle = "#5eead4";
+      ctx.fillText(`Hardware Stops Z=212 mm (±6.0°) | Sleep Incline: 0.00° Flat`, 16, 42);
+    }
+
+    function renderStage() {
+      const canvas = document.getElementById("stageCanvas");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 840;
+      const h = Math.round(w * 0.56);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Soft Studio Gradient Backdrop
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.72);
+      bg.addColorStop(0, "#142238");
+      bg.addColorStop(1, "#050b16");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      if (stage.mode === "kinematics") {
+        draw2DKinematics(ctx, w, h);
+        return;
+      }
+
+      const faces = [], decals = [], labels = [];
+      if (stage.mode === "cradle") draw3DCradle(faces, decals, labels);
+      else draw3DCircuit(faces, decals, labels);
+
+      // Key light & half-vector in camera space
+      const L1 = [-0.45, 0.68, 0.58], L2 = [0.60, 0.30, -0.74], H1 = [-0.21, 0.41, 0.89];
+
+      const renderList = [];
+      for (let i = 0; i < faces.length; i++) {
+        const f = faces[i];
+        const cPts = f.pts.map(camTransform);
+        // Normal & backface culling in camera space
+        const ax = cPts[1][0]-cPts[0][0], ay = cPts[1][1]-cPts[0][1], az = cPts[1][2]-cPts[0][2];
+        const bx = cPts[2][0]-cPts[0][0], by = cPts[2][1]-cPts[0][1], bz = cPts[2][2]-cPts[0][2];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+
+        if (!f.bothSides && nz < -0.02) continue;
+        if (f.bothSides && nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+        let avgZ = 0;
+        const sPts = new Array(cPts.length);
+        for (let k = 0; k < cPts.length; k++) {
+          avgZ += cPts[k][2];
+          sPts[k] = projectCam(cPts[k], w, h);
+        }
+        avgZ /= cPts.length;
+
+        let r = f.rgb[0], g = f.rgb[1], b = f.rgb[2];
+        if (!f.unlit) {
+          const d1 = Math.max(0, nx*L1[0] + ny*L1[1] + nz*L1[2]);
+          const d2 = Math.max(0, nx*L2[0] + ny*L2[1] + nz*L2[2]);
+          const diff = 0.30 + 0.62 * d1 + 0.20 * d2;
+          const ndh = Math.max(0, nx*H1[0] + ny*H1[1] + nz*H1[2]);
+          const spec = Math.pow(ndh, f.specPow) * f.specInt * 255;
+          r = Math.min(255, Math.round(r * diff + spec));
+          g = Math.min(255, Math.round(g * diff + spec));
+          b = Math.min(255, Math.round(b * diff + spec));
+        }
+
+        renderList.push({
+          pts: sPts,
+          avgZ,
+          fill: `rgba(${r},${g},${b},${f.alpha})`,
+          stroke: f.edge || `rgba(${Math.round(r*0.72)},${Math.round(g*0.72)},${Math.round(b*0.72)},${Math.min(1, f.alpha + 0.25)})`
+        });
+      }
+
+      // Draw unlit ground discs first, then strict back-to-front solid/translucent depth pass
+      renderList.sort((a, b) => a.avgZ - b.avgZ);
+      for (let i = 0; i < renderList.length; i++) {
+        const f = renderList[i];
+        ctx.fillStyle = f.fill;
+        ctx.strokeStyle = f.stroke;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        f.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      decals.forEach(d => {
+        const a = projectCam(camTransform(d[0]), w, h), b = projectCam(camTransform(d[1]), w, h);
+        ctx.strokeStyle = d[2]; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.textAlign = "center";
+      labels.forEach(lb => {
+        const p = projectCam(camTransform(lb.p), w, h);
+        ctx.fillStyle = "rgba(5,11,22,0.86)";
+        const tw = ctx.measureText(lb.txt).width + 8;
+        ctx.fillRect(p.x - tw / 2, p.y - 10, tw, 14);
+        ctx.fillStyle = lb.col;
+        ctx.fillText(lb.txt, p.x, p.y + 1);
+      });
+    }
+
+    function renderScope() {
+      const canvas = document.getElementById("scopeCanvas");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 820;
+      const h = 165;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#040914";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#10233f";
+      ctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 36) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(244,63,94,0.45)";
+      const yStopTop = h * 0.5 - (6.0 / 7.5) * (h * 0.42);
+      const yStopBot = h * 0.5 + (6.0 / 7.5) * (h * 0.42);
+      ctx.beginPath(); ctx.moveTo(0, yStopTop); ctx.lineTo(w, yStopTop); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, yStopBot); ctx.lineTo(w, yStopBot); ctx.stroke();
+      ctx.restore();
+
+      const buf = sim.scopeBuf;
+      if (buf.length < 2) return;
+      const dx = w / 260;
+
+      const trace = (fn, col, lw) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        buf.forEach((pt, idx) => {
+          const x = idx * dx;
+          const y = fn(pt);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      trace(p => h - 10 - (p.pwmPct / 100) * (h - 24), "#10b981", 1.5);
+      trace(p => h - 10 - (p.wetLiveMv / 3400) * (h - 24), "#fbbf24", 1.5);
+      trace(p => h * 0.5 - (p.angle / 7.5) * (h * 0.42), "#38bdf8", 2.0);
+    }
+
+    function updateDashboardDom() {
+      const comY = Math.sin(sim.angleDeg * Math.PI / 180) * (SPEC.pivotY - 138);
+      const pwmPct = Math.round((sim.pwm / 255) * 100);
+      const m = String(Math.floor(sim.autoStopLeft / 60)).padStart(2, "0");
+      const s = String(Math.floor(sim.autoStopLeft % 60)).padStart(2, "0");
+
+      const topPill = document.getElementById("topStatePill");
+      topPill.textContent = `STATE: ${sim.stateName}`;
+      topPill.className = "pill " + (sim.stateName === "FAILSAFE_HALT" ? "pill-rose" : sim.stateName === "ALERT_ESCALATION" ? "pill-amber" : "pill-teal");
+
+      document.getElementById("timerBadge").textContent = `AUTO-STOP: ${m}:${s}`;
+      document.getElementById("kpiPwm").textContent = `${pwmPct}% (${Math.round(sim.pwm)}/255)`;
+      document.getElementById("kpiRelay").textContent = `${sim.pwm > 0 ? "CLOSED" : "OPEN"} | ${sim.estopTripped ? "E-STOP!" : sim.limitTripped ? "LIMIT!" : "SAFE"}`;
+      document.getElementById("kpiNoise").textContent = `${sim.noiseDba.toFixed(1)} dBA (<40)`;
+      document.getElementById("kpiPower").textContent = `${sim.busVolts.toFixed(1)}V | ${sim.watts.toFixed(1)}W`;
+      const estHrs = Math.min(6.0, (25.0 * (sim.battPct / 100)) / Math.max(1.4, sim.watts));
+      document.getElementById("kpiBatt").textContent = `${sim.battPct.toFixed(0)}% (${estHrs.toFixed(1)} h)`;
+      document.getElementById("valPwmTarget").textContent = `${Math.round((sim.targetPwm / 255) * 100)}% | ${sim.battPct.toFixed(0)}%`;
+      document.getElementById("valBattIn").textContent = `${Math.round(sim.battPct)} %`;
+      document.getElementById("kpiMass").textContent = `${(SPEC.baseMassKg + sim.dummyKg).toFixed(2)} kg (<15)`;
+
+      document.getElementById("stageHudRight").innerHTML =
+        `Angle: ${sim.angleDeg >= 0 ? "+" : ""}${sim.angleDeg.toFixed(2)}° / ±6.00°<br>` +
+        `Sleep Surface: 0.00° Flat<br>` +
+        `COM Y: ${comY >= 0 ? "+" : ""}${comY.toFixed(1)} mm (±128 mm)`;
+
+      const link = document.getElementById("phoneLinkBadge");
+      link.textContent = sim.wifiOnline ? "AP 192.168.4.1 / BLE Connected" : "Wi-Fi OFFLINE — MicroSD Local Mode";
+      link.className = "pill " + (sim.wifiOnline ? "pill-teal" : "pill-amber");
+
+      const banner = document.getElementById("phoneBanner");
+      if (sim.ackPending) {
+        banner.textContent = `ESCALATED ALERT [${sim.activeAlert}]: Piezo/LED repeating every 750 ms until Adult Ack.`;
+        banner.style.color = "#fda4af";
+      } else if (sim.rockingReq) {
+        banner.textContent = `Soothing active at ${pwmPct}% PWM (${sim.lullaby ? "DFPlayer Lullaby ON" : "Audio Muted"}).`;
+        banner.style.color = "#5eead4";
+      } else {
+        banner.textContent = "All systems nominal. Waiting for caregiver action.";
+        banner.style.color = "#cbd5e1";
+      }
+
+      document.getElementById("liveJsonOut").textContent = JSON.stringify({
+        ts: `SIM+${Math.round(sim.simClockSec)}s`,
+        state: sim.stateName,
+        pwm: Math.round(sim.pwm),
+        angle_deg: Number(sim.angleDeg.toFixed(2)),
+        temp_c: Number(sim.tempC.toFixed(1)),
+        rh_pct: sim.rhPct,
+        wet_mv: sim.wetMv,
+        mains: sim.mainsPresent,
+        estop: sim.estopTripped,
+        limit_sw: sim.limitTripped,
+        ack_pending: sim.ackPending,
+        alert: sim.activeAlert
+      });
+
+      const pins = [
+        ["GPIO36", "WET_ADC", `${sim.wetMv}mV`, sim.wetnessDetected ? "pill-rose" : "pill-cyan"],
+        ["GPIO39", "SW_ROCK", sim.rockingReq ? "ACTIVE" : "IDLE", "pill-teal"],
+        ["GPIO34", "MAINS_SNS", sim.mainsPresent ? "2.97V" : "0.00V", sim.mainsPresent ? "pill-teal" : "pill-amber"],
+        ["GPIO35", "ESTOP_SNS", sim.estopTripped ? "0V TRIP" : "3.3V OK", sim.estopTripped ? "pill-rose" : "pill-teal"],
+        ["GPIO32/33", "SPARE", "STATIONARY", "pill-cyan"],
+        ["GPIO25", "RELAY_K1", sim.pwm > 0 ? "HIGH (ON)" : "LOW (OFF)", sim.pwm > 0 ? "pill-teal" : "pill-amber"],
+        ["GPIO26", "MOTOR_PWM", `${pwmPct}% 20k`, sim.pwm > 0 ? "pill-teal" : "pill-cyan"],
+        ["GPIO27", "WET_EXC", sim.wetPulseActive ? "3.3V 45ms" : "0V IDLE", sim.wetPulseActive ? "pill-amber" : "pill-cyan"],
+        ["GPIO4", "DHT22", `${sim.tempC.toFixed(1)}C/${sim.rhPct}%`, sim.envOutOfRange ? "pill-rose" : "pill-teal"],
+        ["GPIO13/14", "LIM/ACK", sim.limitTripped ? "LIM HIGH" : "ARMED", sim.limitTripped ? "pill-rose" : "pill-teal"],
+        ["GPIO16/17", "DFPLAYER", sim.lullaby ? "UART PLAY" : "PAUSE", "pill-cyan"],
+        ["GPIO2/15", "BZ1/D7", sim.alarmPhase ? "ACTIVE!" : "QUIET", sim.alarmPhase ? "pill-rose" : "pill-teal"],
+        ["GPIO21/22", "DS3231", "I2C OK", "pill-teal"],
+        ["GPIO5/18..23", "MICROSD", "VSPI LOG", "pill-teal"],
+        ["GPIO12", "BOOT_SAFE", "UNUSED", "pill-cyan"]
+      ];
+      document.getElementById("gpioPinGrid").innerHTML = pins.map(p =>
+        `<div class="pin-cell"><div><strong>${p[0]}</strong><div style="color:#64748b;">${p[1]}</div></div><span class="pill ${p[3]}">${p[2]}</span></div>`
+      ).join("");
+    }
+
+    // Orbit / Scroll stage listeners
+    (function initInput() {
+      const c = document.getElementById("stageCanvas");
+      c.addEventListener("pointerdown", e => {
+        stage.dragging = true;
+        stage.autoOrbit = false;
+        document.getElementById("btnOrbit").classList.remove("active");
+        stage.lastX = e.clientX;
+        stage.lastY = e.clientY;
+        c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener("pointermove", e => {
+        if (!stage.dragging) return;
+        stage.yaw += (e.clientX - stage.lastX) * 0.01;
+        stage.pitch = Math.max(-0.2, Math.min(1.52, stage.pitch + (e.clientY - stage.lastY) * 0.01));
+        stage.lastX = e.clientX;
+        stage.lastY = e.clientY;
+      });
+      c.addEventListener("pointerup", () => { stage.dragging = false; });
+      c.addEventListener("wheel", e => {
+        e.preventDefault();
+        zoomStage(e.deltaY < 0 ? 1.08 : 0.92);
+      }, { passive: false });
+    })();
+
+    let lastDomMs = 0;
+    function mainLoop(nowMs) {
+      const realDt = (nowMs - prevRealMs) / 1000.0;
+      prevRealMs = nowMs;
+      stepPhysics(realDt);
+      renderStage();
+      renderScope();
+      if (nowMs - lastDomMs >= 160) {
+        lastDomMs = nowMs;
+        updateDashboardDom();
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    pushCsvLog("BOOT_READY");
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>

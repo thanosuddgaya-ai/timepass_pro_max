@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Cradle System — Complete Engineering Design & Planning Blueprint</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --teal: #0f766e;
+      --teal-bright: #0d9488;
+      --teal-soft: #ccfbf1;
+      --teal-bg: #f0fdfa;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #be123c;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --indigo: #3730a3;
+      --indigo-bg: #eef2ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+      box-shadow: 0 0 0 4px var(--teal-soft);
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      background: var(--teal-bg);
+      color: var(--teal);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: var(--ink-soft); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #0d665f; border-color: #0d665f; }
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .btn-amber:hover { background: #fef3c7; }
+    .btn-rose {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+    }
+    .btn-rose:hover { background: #9f1239; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    section {
+      margin-top: 28px;
+      scroll-margin-top: 72px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 22px 24px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      letter-spacing: -0.015em;
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    p { margin: 0 0 10px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-hero {
+      background: rgba(255, 255, 255, 0.13);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .pill-teal { background: var(--teal-bg); color: var(--teal); border: 1px solid #99f6e4; }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .pill-rose { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+    .pill-indigo { background: var(--indigo-bg); color: var(--indigo); border: 1px solid #c7d2fe; }
+    .pill-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .hero p.subtitle {
+      color: #cbd5e1;
+      max-width: 900px;
+      margin-top: 10px;
+      font-size: 15.5px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.25rem; font-weight: 700; color: #ffffff; margin-top: 2px; }
+    .kpi-sub { font-size: 12px; color: #5eead4; margin-top: 2px; }
+
+    /* Grids & Callouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--teal);
+      background: var(--teal-bg);
+      margin: 12px 0;
+    }
+    .callout-amber {
+      border-left-color: #d97706;
+      background: var(--amber-bg);
+      color: #78350f;
+    }
+    .callout-rose {
+      border-left-color: var(--rose);
+      background: var(--rose-bg);
+      color: #881337;
+    }
+
+    /* Lists */
+    ol.clean, ul.clean {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    ol.clean li, ul.clean li { margin-bottom: 6px; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafcff; }
+    .group-row td {
+      background: #ecfeff !important;
+      color: #0f766e;
+      font-weight: 700;
+      border-top: 1px solid #a5f3fc;
+    }
+    .highlight-col {
+      background: #f0fdfa !important;
+      border-left: 2px solid #99f6e4;
+      border-right: 2px solid #99f6e4;
+    }
+    th.highlight-col {
+      background: #ccfbf1 !important;
+      color: #0f766e;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    /* Simulator & Blueprint */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+    .blueprint-box {
+      background: #071324;
+      border-radius: var(--radius);
+      padding: 14px;
+      color: #e2e8f0;
+      border: 1px solid #1e3a5f;
+    }
+    .cad-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #163053;
+    }
+    .cad-btn {
+      background: #0f2544;
+      color: #bae6fd;
+      border: 1px solid #1e4976;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+    .cad-btn:hover { background: #163763; color: #fff; }
+    .cad-btn.active { background: #0d9488; border-color: #2dd4bf; color: #fff; }
+    .cad-layers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #163053;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: #94a3b8;
+    }
+    .cad-layers label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .cad-canvas-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #163053;
+      background: #071324;
+    }
+    #cad3dCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #cad3dCanvas:active { cursor: grabbing; }
+    .cad-hud {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #7dd3fc;
+      background: rgba(7, 19, 36, 0.78);
+      padding: 3px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tele-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .tele-k { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; }
+    .tele-v { font-size: 14px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+    .log-box {
+      background: #0b1120;
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      border-radius: 8px;
+      padding: 10px 12px;
+      height: 175px;
+      overflow-y: auto;
+      border: 1px solid #1e293b;
+    }
+    .log-line { margin-bottom: 4px; white-space: nowrap; }
+    .log-alert { color: #fda4af; }
+    .log-ok { color: #5eead4; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .tab-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* Progress & Pugh Bars */
+    .bar-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .pugh-bars {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pugh-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 80px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+    @media (max-width: 640px) {
+      .pugh-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    /* PDF Option Cards */
+    .option-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      background: var(--surface-alt);
+      margin-top: 14px;
+    }
+    .option-card h3 { font-size: 1.15rem; color: var(--ink); margin-bottom: 2px; }
+    .option-focus { font-size: 13px; color: var(--teal); font-weight: 600; margin-bottom: 12px; }
+
+    /* Editable Decision Notes */
+    .note-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      background: var(--surface-alt);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--teal);
+    }
+    pre.md-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 420px;
+      margin-top: 10px;
+    }
+    .sim-sliders {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    @media (max-width: 600px) {
+      .sim-sliders { grid-template-columns: 1fr; }
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #0d9488;
+    }
+    .phone-mirror {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 2px solid #334155;
+      font-size: 12px;
+    }
+    .phone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #94a3b8;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 8px;
+    }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .code-panel {
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 11.8px;
+      line-height: 1.5;
+      border-radius: 8px;
+      padding: 14px;
+      max-height: 420px;
+      overflow: auto;
+      border: 1px solid #1e293b;
+      margin-top: 8px;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    @media print {
+      .topbar, .sim-controls, .no-print { display: none !important; }
+      body { background: #fff; font-size: 12px; }
+      .card { box-shadow: none; break-inside: avoid; }
+      section { margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Smart Cradle Design Blueprint</span>
+      </div>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#overview">Overview</a>
+        <a href="#blueprint">CAD &amp; Sim</a>
+        <a href="#circuit-design">Circuit</a>
+        <a href="#esp32-code">ESP32 Code</a>
+        <a href="#qa-matrix">28 Q&amp;A</a>
+        <a href="#morphological">Morphological</a>
+        <a href="#concepts">Concepts &amp; Pugh</a>
+        <a href="#bom-power">BOM &amp; Power</a>
+        <a href="#pdf-options">PDF Options 1–5</a>
+        <a href="#safety-plan">Safety &amp; Plan</a>
+        <a href="#markitdown-source">MarkItDown</a>
+      </nav>
+      <div style="display:flex;gap:8px;align-items:center;" class="no-print">
+        <a class="btn btn-sm" href="simulator.html">3D Physics Simulator ↗</a>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <div class="hero" id="overview">
+      <div class="hero-badges">
+        <span class="pill pill-hero">text-to-cad Verified (1×1×1 ft Scale)</span>
+        <span class="pill pill-hero">Selected Architecture: Concept 4 (CRCA + 4mm Acrylic + ESP32)</span>
+        <span class="pill pill-hero">Scope: Option 5 Supervision Loop</span>
+        <span class="pill pill-hero">0 Interference Across All Poses</span>
+      </div>
+      <h1>Automated Budget Smart Cradle — 1×1×1 ft 3D CAD, ESP32 Firmware &amp; Simulation</h1>
+      <p class="subtitle">
+        Redesigned from scratch into a verified <strong>≤ 1 × 1 × 1 ft (294 × 276 × 293 mm)</strong> stationary prototype using <strong>12×12 CRCA mild steel</strong>, <strong>4 mm frosted scalloped PMMA acrylic</strong>, and a <strong>0° flat quilted cotton mattress</strong>, alongside a complete 3D ESP32 circuit assembly and production firmware. Every Q&amp;A row, objective, constraint, morphological option, Pugh matrix score, PDF option (1–5), safety rule, and standard reference is preserved cleanly.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Concept 4 BOM Total</div>
+          <div class="kpi-val">₹3,730</div>
+          <div class="kpi-sub">₹770 under ₹4,500 ($55) cap (11 items)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">3D CAD Volume Envelope</div>
+          <div class="kpi-val">294×276×293</div>
+          <div class="kpi-sub">mm — strictly ≤ 304.8 mm (1 ft³)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Acoustic Noise</div>
+          <div class="kpi-val">&lt; 40 dB</div>
+          <div class="kpi-sub">12V Worm-Gear + 20 kHz PWM</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Power &amp; Backup</div>
+          <div class="kpi-val">&lt; 25 W | 4–6 h</div>
+          <div class="kpi-sub">12V DC Isolated + 3S 18650 BMS</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Verified CAD Mass</div>
+          <div class="kpi-val">2.595 kg</div>
+          <div class="kpi-sub">&lt; 15 kg limit • 99 parts, 0 clashes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Safety &amp; Sleep Rule</div>
+          <div class="kpi-val">0° Flat Firm</div>
+          <div class="kpi-sub">Supervision Loop + ±6° Stops</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEED STATEMENTS & PROBLEM STATEMENTS -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">1. Foundation &amp; Problem Framing</div>
+          <h2>Need Statements, Core Requirements &amp; Problem Statement Formulations</h2>
+        </div>
+        <span class="pill pill-amber">Assisting Tool — Never Replaces Adult Supervision</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout">
+          <strong>Need Statement (Spreadsheet Attachment)</strong>
+          <p style="margin-top:6px;margin-bottom:0;">Parents and caregivers require a budget-friendly, automated smart cradle system built with low-cost, readily available materials that soothes and monitors the baby, ensures safety, and offers remote control affordably.</p>
+        </div>
+        <div class="callout">
+          <strong>Need Statement (Engineering Exploration PDF — Page 1)</strong>
+          <p style="margin-top:6px;margin-bottom:0;">Parents and caregivers require a cradle system that provides controlled rocking and alerts caregivers to relevant changes in an infant's condition while maintaining safe sleep conditions and ensuring that adult supervision is not replaced.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:16px;">What the Need Statement Asks For (PDF — Page 1)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Pillar</th>
+              <th>Requirement Specification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Controlled rocking</strong></td><td>Gentle, adjustable, limited motion that the caregiver can start, limit and stop</td></tr>
+            <tr><td><strong>Alerts to relevant changes</strong></td><td>Tell the caregiver when something needs attention (crying, waking, temperature or wetness)</td></tr>
+            <tr><td><strong>Safe sleep conditions</strong></td><td>Flat, firm, stable surface; no loose items; no entrapment, tip-over or electrical hazards</td></tr>
+            <tr><td><strong>Adult supervision not replaced</strong></td><td>The product only assists. An adult must stay in the loop, so alerts need acknowledgement and failures must be safe</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-top:18px;">
+        <div class="card" style="padding:16px;background:var(--surface-alt);">
+          <h3>8 Objectives (Spreadsheet + Scale Target)</h3>
+          <ol class="clean">
+            <li>Soothe and monitor baby automatically</li>
+            <li>Budget-friendly material selection and low manufacturing cost</li>
+            <li>Gentle motion and low-noise motor operation</li>
+            <li>Mechanical stability using economical steel/acrylic/cotton structure</li>
+            <li>Easy to handle, assemble, and control</li>
+            <li>Compact and lightweight knock-down structure</li>
+            <li>Modular design with washable cotton mattress pad</li>
+            <li>Model must fit within 1 × 1 × 1 ft volume (≤ 304.8 mm³)</li>
+          </ol>
+        </div>
+        <div class="card" style="padding:16px;background:var(--surface-alt);">
+          <h3>7 Constraints (Spreadsheet)</h3>
+          <ol class="clean">
+            <li>Budget-friendly materials (CRCA mild steel, plywood, cotton fabric, off-the-shelf sensors) under ₹4,500</li>
+            <li>Compact knock-down design</li>
+            <li>Battery backup should last for 4–6 hours (18650 Li-ion pack)</li>
+            <li>Power consumption should be less than 25 W (12V DC isolated supply)</li>
+            <li>Weight should be less than 15 kg</li>
+            <li>Motor should make sound less than 40 dB</li>
+            <li>Offline data storage during network loss</li>
+          </ol>
+        </div>
+        <div class="card" style="padding:16px;background:var(--surface-alt);">
+          <h3>6 Core Functions (19 Subfunctions)</h3>
+          <ol class="clean">
+            <li><strong>Soothe Baby:</strong> Automatic Rocking, Low-Noise Motor, Lullaby Player</li>
+            <li><strong>Monitor Baby:</strong> Moisture Detection, Wetness Detection, Instant Alert</li>
+            <li><strong>Control Cradle:</strong> Smartphone Control, Rocking ON/OFF, Cradle Repositioning</li>
+            <li><strong>Ensure Safety:</strong> Collision Safety, Electrical Safety, Mechanical Stability, Gentle Motion, Emergency Motor Stop</li>
+            <li><strong>Communication:</strong> Remote Communication, Notification</li>
+            <li><strong>Data Management:</strong> Sensor Data Collection, Offline Data Storage, Event History</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3 style="margin-top:18px;">Four Problem Statement Iterations (Spreadsheet Progression)</h3>
+      <div class="grid-2">
+        <div class="option-card" style="margin-top:6px;">
+          <span class="pill pill-slate">PS 1 — Automation Core</span>
+          <p style="margin-top:8px;margin-bottom:0;">Making a budget-friendly automated smart cradle using economical, locally sourced materials that performs soothing, moisture/wetness monitoring, remote control, and safety assurance without continuous manual rocking.</p>
+        </div>
+        <div class="option-card" style="margin-top:6px;">
+          <span class="pill pill-slate">PS 2 — Physical &amp; Power Targets</span>
+          <p style="margin-top:8px;margin-bottom:0;">Create a compact, budget-friendly smart cradle (&lt;₹4,500) using acrylic, cotton fabric, etc. which consumes less eneergy, has battery backup, and makes minimal noise.</p>
+        </div>
+        <div class="option-card" style="margin-top:6px;">
+          <span class="pill pill-slate">PS 3 — Control &amp; Safety</span>
+          <p style="margin-top:8px;margin-bottom:0;">Make a cost-effective smart cradle which rocks automatically and is controlled via smartphone or push button remotely. It should detect moisture and wetness with instant alerts and ensure collision safety with emergency motor stop.</p>
+        </div>
+        <div class="option-card" style="margin-top:6px;border-color:#99f6e4;background:var(--teal-bg);">
+          <span class="pill pill-teal">PS 4 — Consolidated Master Statement</span> It should weight and power efficient
+          <p style="margin-top:8px;margin-bottom:0;">Create a budget-friendly automated smart cradle built from economical materials, cotton fabric, and off-the-shelf electronics that soothes the baby with gentle rocking and lullabies, monitors moisture and wetness with instant alerts, and logs sensor data offline. electrical, and mechanical safety with emergency motor stop while making minimal sound, helping parents care for their baby affordably. also model should be within 1X1X1 feet volume</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAD BLUEPRINT, 3D SKETCH & INTERACTIVE SIMULATOR -->
+    <section class="card" id="blueprint">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">2. Dual 3D CAD Models (1×1×1 ft Cradle + 3D ESP32 Circuit) &amp; Firmware Simulator</div>
+          <h2>Interactive 3D CAD Assemblies, Hardware Circuit &amp; Live ESP32 Simulation</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="tab-group">
+            <button class="tab-btn active" id="btnCad3d" onclick="setCadDisplay('3d')">3D Interactive CAD</button>
+            <button class="tab-btn" id="btnCadOrtho" onclick="setCadDisplay('ortho')">2D Orthographic Blueprint</button>
+            <button class="tab-btn" id="btnCadBoth" onclick="setCadDisplay('both')">Both Views</button>
+          </div>
+          <a class="btn btn-sm no-print" href="simulator.html">Open Full Digital Twin Lab ↗</a>
+          <a class="btn btn-sm no-print" href="cad_1ft/DXF/acrylic_cut_1ft.dxf" download="acrylic_cut_1ft.dxf">Acrylic Cut .DXF</a>
+          <a class="btn btn-primary btn-sm no-print" href="cad_1ft/PDF/smart_cradle_1ft_drawing.pdf" target="_blank">A3 1:5 PDF Drawing</a>
+        </div>
+      </div>
+
+      <div class="sim-layout" id="cadTopLayout">
+        <!-- 3D Interactive CAD Viewport -->
+        <div class="blueprint-box" id="cad3dPanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong id="cadModelTitle" style="font-size:13.5px;color:#f8fafc;">3D CAD Assembly — 1×1×1 ft Scale (294 × 276 × 293 mm)</strong>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <div class="tab-group" style="background:#0f2544;padding:2px;border-radius:7px;">
+                <button class="cad-btn active" id="btnModelCradle" onclick="setCadModel('cradle')">1×1×1 ft Cradle</button>
+                <button class="cad-btn" id="btnModelCircuit" onclick="setCadModel('circuit')">3D ESP32 PCB Circuit</button>
+              </div>
+              <span id="simStatusBadge" class="pill pill-teal" style="font-size:11px;">IDLE — SAFE &amp; LEVEL (0°)</span>
+            </div>
+          </div>
+
+          <div class="cad-toolbar">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="cad-btn active" data-cam="iso" onclick="setCadCamera('iso')">Isometric</button>
+              <button class="cad-btn" data-cam="front" onclick="setCadCamera('front')">Front</button>
+              <button class="cad-btn" data-cam="side" onclick="setCadCamera('side')">Side</button>
+              <button class="cad-btn" data-cam="top" onclick="setCadCamera('top')">Top</button>
+              <button class="cad-btn" id="btnAutoOrbit" onclick="toggleAutoOrbit()">Auto-Orbit</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;">
+              <span>Explode:</span>
+              <input type="range" id="cadExplode" min="0" max="100" value="0" style="width:90px;accent-color:#14b8a6;" oninput="setExplode(this.value)" />
+              <span id="cadExplodeVal">0%</span>
+              <button class="cad-btn" onclick="cadZoom(1.12)">+</button>
+              <button class="cad-btn" onclick="cadZoom(0.89)">−</button>
+            </div>
+          </div>
+
+          <div class="cad-canvas-wrap">
+            <canvas id="cad3dCanvas" width="760" height="460"></canvas>
+            <div class="cad-hud" id="cadHud">Drag to Orbit • Scroll to Zoom • 294×276×293 mm ≤ 1 ft³ | ±6° Stops | 0° Flat Sleep</div>
+          </div>
+
+          <div class="cad-layers" id="cadLayersCradle">
+            <label><input type="checkbox" checked onchange="toggleCadLayer('frame', this.checked)"> 12×12 CRCA Frame</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('basket', this.checked)"> Frosted Acrylic &amp; Linen</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('drive', this.checked)"> 12V Scotch-Yoke Drive</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('safety', this.checked)"> ±6° Bumpers &amp; M6 Lock</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('elec', this.checked)"> ESP32 PCB, 3S 18650 &amp; Audio</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('dims', this.checked)"> CAD Dimensions</label>
+          </div>
+          <div class="cad-layers" id="cadLayersCircuit" style="display:none;">
+            <label><input type="checkbox" checked onchange="toggleCadLayer('cover', this.checked)"> ABS Tray &amp; Acrylic Lid</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('mcu', this.checked)"> ESP32 DevKit V1</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('pwr', this.checked)"> LM2596, 1N5822, Fuse &amp; Caps</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('drivepcb', this.checked)"> K1 Relay &amp; IRLZ44N PWM</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('io', this.checked)"> DFPlayer, DS3231, MicroSD &amp; Bezel</label>
+            <label><input type="checkbox" checked onchange="toggleCadLayer('dims', this.checked)"> Bus Traces &amp; Labels</label>
+          </div>
+        </div>
+
+        <!-- Full Interactive ESP32 Firmware & Supervision Loop Simulator -->
+        <div>
+          <h3 style="margin-bottom:4px;">Live ESP32 Firmware &amp; Hardware State-Machine Simulator</h3>
+          <p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">Mirrors <code>smart_cradle_esp32.ino</code> for the <strong>stationary</strong> cradle: 20 kHz soft-start ramp (<code>PWM 0→115</code>), 10-min safety auto-stop timer, 45 ms pulsed wetness grid, and Option 5 Adult-Ack Loop.</p>
+
+          <div class="sim-controls" style="margin-top:6px;">
+            <button class="btn btn-primary btn-sm" onclick="simAction('rock')">SW2: Rocking ON/OFF</button>
+            <button class="btn btn-sm" onclick="simAction('lullaby')">DFPlayer Lullaby</button>
+            <button class="btn btn-amber btn-sm" onclick="simAction('mains')">Toggle Mains / 18650</button>
+            <button class="btn btn-amber btn-sm" onclick="simAction('wifi')">Toggle Wi-Fi</button>
+            <button class="btn btn-rose btn-sm" onclick="simAction('estop')">SW1: E-Stop (NC)</button>
+            <button class="btn btn-amber btn-sm" onclick="simAction('limit')">SW4: Bumper Limit</button>
+            <button class="btn btn-primary btn-sm" onclick="simAction('ack')">SW3: Adult Ack</button>
+          </div>
+
+          <div class="sim-sliders">
+            <label class="slider-row">
+              <span><strong>DHT22 Temp:</strong> <span id="lblTemp">26.4 °C</span> (20–30°C OK)</span>
+              <input type="range" id="slTemp" min="18" max="36" step="0.2" value="26.4" oninput="setSimSensor('temp', this.value)" />
+            </label>
+            <label class="slider-row">
+              <span><strong>DHT22 RH:</strong> <span id="lblRh">54%</span> (≤ 75% OK)</span>
+              <input type="range" id="slRh" min="35" max="95" step="1" value="54" oninput="setSimSensor('rh', this.value)" />
+            </label>
+            <label class="slider-row">
+              <span><strong>Wetness ADC (GPIO36):</strong> <span id="lblWetMv">3200 mV</span> (&lt;1450 Wet)</span>
+              <input type="range" id="slWet" min="400" max="3300" step="20" value="3200" oninput="setSimSensor('wetMv', this.value)" />
+            </label>
+            <label class="slider-row">
+              <span><strong>Test Dummy Load:</strong> <span id="lblDummy">3.2 kg</span> (&lt;15 kg total)</span>
+              <input type="range" id="slDummy" min="0.5" max="6.8" step="0.1" value="3.2" oninput="setSimSensor('dummy', this.value)" />
+            </label>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-box">
+              <div class="tele-k">20kHz PWM / Angle</div>
+              <div class="tele-v" id="teleMotor">0% | 0.0°</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-k">Relay K1 / Auto-Stop</div>
+              <div class="tele-v" id="teleRelay">OPEN | 10:00</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-k">Temp / RH / Wet</div>
+              <div class="tele-v" id="teleEnv">26.4°C / 54% DRY</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-k">Audio / Stationary Base</div>
+              <div class="tele-v" id="teleDist">MUTE | ±6° SAFE</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-k">Power / Supply</div>
+              <div class="tele-v" id="telePwr">1.4W | 12V AC</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-k">Supervision Loop</div>
+              <div class="tele-v" id="teleAck">LOOP OK</div>
+            </div>
+          </div>
+
+          <div class="phone-mirror">
+            <div class="phone-head">
+              <span id="phoneNetBadge">● AP+STA Wi-Fi/BLE Connected (192.168.4.1)</span>
+              <span id="phoneStateTag">STATE: IDLE</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div id="phoneAlertMsg" style="font-size:12px;color:#a7f3d0;">Nursery normal — adult app idle. Alerts repeat locally even if Wi-Fi drops.</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="cad-btn" onclick="simAction('rock')">App: Rock</button>
+                <button class="cad-btn" onclick="simAction('ack')">App: Ack</button>
+                <button class="cad-btn" onclick="downloadSimCsv()">Download CSV</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">MicroSD + SPIFFS + DS3231 Event Log (<code>/cradle_log.csv</code>)</strong>
+            <span class="pill pill-slate" style="font-size:11px;" id="logStoreBadge">SD + SPIFFS Offline Ready</span>
+          </div>
+          <div class="log-box" id="simLog"></div>
+        </div>
+      </div>
+
+      <!-- 2D Orthographic CAD Blueprint Sheet -->
+      <div id="cadOrthoPanel" style="display:none;margin-top:18px;">
+        <div class="blueprint-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13.5px;color:#f8fafc;">2D Engineering Blueprint Overview — Concept 4 Architecture</strong>
+            <span class="pill pill-hero" style="font-size:11px;">1×1×1 FT VECTOR PDF AT cad_1ft/PDF/smart_cradle_1ft_drawing.pdf</span>
+          </div>
+          <img src="smart_cradle_cad_blueprint.svg" alt="Smart Cradle Concept 4 Orthographic CAD Blueprint" style="width:100%;height:auto;border-radius:8px;border:1px solid #1e40af;display:block;background:#071324;" />
+        </div>
+      </div>
+
+      <!-- text-to-cad Verified 3D Renders & Native CAD Deliverables (1x1x1 ft + 3D Circuit) -->
+      <div style="margin-top:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin-bottom:2px;"><code>text-to-cad</code> (<code>cad 0.11.30</code>) Verified 1×1×1 ft Cradle &amp; 3D Circuit Deliverables</h3>
+            <span style="font-size:12.5px;color:var(--ink-muted);">Cradle Bounds: <strong>294.0 × 276.0 × 293.0 mm</strong> (≤ 304.8 mm) • <strong>99</strong> Parts • <strong>2.595 kg</strong> Mass • 3D Circuit: <strong>112 × 84 × 36 mm</strong> (<strong>36</strong> Parts, <strong>0.310 kg</strong>) • <strong>0</strong> Interference Findings</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a class="btn btn-primary btn-sm" href="cad_1ft/STEP/smart_cradle_1ft.step" download>Cradle STEP</a>
+            <a class="btn btn-primary btn-sm" href="cad_1ft/STEP/esp32_circuit_3d.step" download>3D Circuit STEP</a>
+            <a class="btn btn-sm" href="cad_1ft/GLB/smart_cradle_1ft.glb" download>Cradle GLB</a>
+            <a class="btn btn-sm" href="cad_1ft/GLB/esp32_circuit_3d.glb" download>Circuit GLB</a>
+            <a class="btn btn-sm" href="cad_1ft/3MF/smart_cradle_1ft.3mf" download>3MF</a>
+            <a class="btn btn-sm" href="cad_1ft/STL/smart_cradle_1ft.stl" download>STL</a>
+            <a class="btn btn-sm" href="cad_1ft/DXF/acrylic_cut_1ft.dxf" download>Acrylic Cut DXF</a>
+            <a class="btn btn-sm" href="cad_1ft/PDF/smart_cradle_1ft_drawing.pdf" target="_blank">A3 1:5 PDF</a>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card" style="padding:10px;background:var(--surface-alt);">
+            <img src="cad_1ft/tmp/cradle_1ft_iso.png" alt="text-to-cad 1x1x1 ft Smart Cradle Isometric" style="width:100%;height:auto;border-radius:6px;display:block;" />
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;"><strong>1×1×1 ft Cradle Isometric:</strong> 12×12 CRCA MS A-frame, 4 mm translucent PMMA basket, 0° cotton pad, 608ZZ pivots, ±6° stops &amp; ESP32 enclosure.</div>
+          </div>
+          <div class="card" style="padding:10px;background:var(--surface-alt);">
+            <img src="cad_1ft/tmp/cradle_1ft_exploded.png" alt="text-to-cad 1x1x1 ft Exploded Assembly" style="width:100%;height:auto;border-radius:6px;display:block;" />
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;"><strong>Exploded Assembly:</strong> Slotted 4 mm PMMA panels, stainless wetness grid, 12V worm-gear drive + pinch guard, cutaway PCB tray &amp; 3S 18650 bay.</div>
+          </div>
+          <div class="card" style="padding:10px;background:var(--surface-alt);">
+            <img src="cad_1ft/tmp/cradle_1ft_rock_right.png" alt="text-to-cad Posed +4.6 deg Right View" style="width:100%;height:auto;border-radius:6px;display:block;" />
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;"><strong>Posed Right View (+4.6°):</strong> Verifies COM Y = 14.48 mm inside ±128 mm stance, clean approach to ±6° red stops, and 0 clashes across all poses.</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="card" style="padding:10px;background:var(--surface-alt);">
+            <img src="cad_1ft/tmp/circuit_3d_iso.png" alt="text-to-cad 3D ESP32 Circuit Isometric" style="width:100%;height:auto;border-radius:6px;display:block;" />
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;"><strong>3D ESP32 Circuit Module (112 × 84 × 36 mm):</strong> Blue ABS cutaway enclosure + translucent PMMA top lid protecting 36 individually modeled 3D electronics parts.</div>
+          </div>
+          <div class="card" style="padding:10px;background:var(--surface-alt);">
+            <img src="cad_1ft/tmp/circuit_3d_top.png" alt="text-to-cad 3D ESP32 Circuit Uncapped Top View" style="width:100%;height:auto;border-radius:6px;display:block;" />
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:6px;"><strong>3D PCB Layout (Lid Hidden):</strong> ESP32 DevKit V1, K1 Relay, LM2596S buck, 1N5822 diodes, F1 fuse, IRLZ44N + heatsink, DFPlayer Mini, DS3231 + CR2032, MicroSD &amp; E-Stop bezel.</div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:10px;margin-bottom:0;font-size:12.5px;">
+          <strong>CAD Formats &amp; DWG Note:</strong> <code>text-to-cad</code> (<code>cad 0.11.30</code>) exports exact B-rep 3D CAD in <strong>AP242 STEP</strong> (<code>cad_1ft/STEP/smart_cradle_1ft.step</code> &amp; <code>esp32_circuit_3d.step</code>) and 2D <strong>AutoCAD DXF</strong> laser-cut layout (<code>cad_1ft/DXF/acrylic_cut_1ft.dxf</code>), plus GLB, 3MF, STL, and overlap-free 1:5 A3 vector PDF (<code>cad_1ft/PDF/smart_cradle_1ft_drawing.pdf</code>). Proprietary binary <code>.dwg</code> encoding is not built into <code>text-to-cad</code>; import the <code>.step</code> or <code>.dxf</code> into AutoCAD / ODA File Converter when native <code>.dwg</code> saves are required.
+        </div>
+      </div>
+
+      <!-- Electrical & Fail-Safe System Architecture SVG -->
+      <div style="margin-top:22px;">
+        <h3>Electrical Safety, Power Isolation &amp; Fail-Safe Supervision Loop Architecture</h3>
+        <div class="table-wrap" style="padding:14px;background:#f8fafc;">
+          <svg viewBox="0 0 980 215" width="100%" role="img" aria-label="Electrical and Control Block Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+            </defs>
+            <!-- Power Train -->
+            <rect x="12" y="20" width="185" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="24" y="42" fill="#92400e" font-size="12" font-weight="bold">12V 2A Isolated SMPS</text>
+            <text x="24" y="60" fill="#78350f" font-size="11">+ 3S 18650 Li-ion Pack + BMS</text>
+            <text x="24" y="75" fill="#78350f" font-size="10.5">(4–6 h Backup | &lt; 25 W)</text>
+
+            <line x1="197" y1="54" x2="230" y2="54" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="234" y="20" width="150" height="68" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+            <text x="246" y="42" fill="#9f1239" font-size="12" font-weight="bold">Protection Stage</text>
+            <text x="246" y="60" fill="#881337" font-size="11">Inline Glass Fuse + Polyfuse</text>
+            <text x="246" y="75" fill="#881337" font-size="10.5">LM2596 Buck (12V → 5V/3.3V)</text>
+
+            <line x1="384" y1="54" x2="416" y2="54" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- ESP32 Core -->
+            <rect x="420" y="14" width="215" height="84" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+            <text x="435" y="38" fill="#0f766e" font-size="13" font-weight="bold">ESP32 DevKit V1 Core</text>
+            <text x="435" y="56" fill="#134e4a" font-size="11">Soft-Start PWM • Fault Watchdog</text>
+            <text x="435" y="72" fill="#134e4a" font-size="11">Wi-Fi / BLE (Blynk / Telegram)</text>
+            <text x="435" y="87" fill="#134e4a" font-size="10.5">DS3231 RTC + MicroSD + SPIFFS</text>
+
+            <!-- Motor Branch -->
+            <line x1="635" y1="44" x2="678" y2="44" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+            <rect x="682" y="16" width="282" height="64" rx="8" fill="#eef2ff" stroke="#3730a3" stroke-width="1.6"/>
+            <text x="694" y="38" fill="#312e81" font-size="12" font-weight="bold">Actuation &amp; Hardware Safety Cutoff</text>
+            <text x="694" y="55" fill="#3730a3" font-size="11">5V Relay Cutoff + Tactile E-Stop + MOSFET PWM</text>
+            <text x="694" y="70" fill="#3730a3" font-size="10.5">→ 12V Worm-Gear Motor (&lt;40 dB) + Hardware Stops</text>
+
+            <!-- Sensing Inputs -->
+            <line x1="528" y1="98" x2="528" y2="128" stroke="#475569" stroke-width="2"/>
+            <line x1="170" y1="128" x2="830" y2="128" stroke="#475569" stroke-width="1.6"/>
+
+            <rect x="20" y="138" width="220" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="32" y="159" fill="#0f172a" font-size="11.5" font-weight="bold">Moisture &amp; Wetness Sensing</text>
+            <text x="32" y="175" fill="#475569" font-size="10.5">DHT22 / AM2302 + Stainless Thread</text>
+            <text x="32" y="190" fill="#475569" font-size="10.5">Grid (Insulated, Under-Sheet)</text>
+
+            <rect x="260" y="138" width="220" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="272" y="159" fill="#0f172a" font-size="11.5" font-weight="bold">Stationary Limits &amp; Controls</text>
+            <text x="272" y="175" fill="#475569" font-size="10.5">±6° Bumper Limit SW4 + E-Stop</text>
+            <text x="272" y="190" fill="#475569" font-size="10.5">Rocking ON/OFF + Ack Push Button</text>
+
+            <rect x="500" y="138" width="220" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="512" y="159" fill="#0f172a" font-size="11.5" font-weight="bold">Audio &amp; Local Escalating Alert</text>
+            <text x="512" y="175" fill="#475569" font-size="10.5">DFPlayer Mini MP3 + 3W 4Ω Speaker</text>
+            <text x="512" y="190" fill="#475569" font-size="10.5">5V Piezo Buzzer + 5mm RGB LED</text>
+
+            <rect x="740" y="138" width="224" height="62" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="752" y="159" fill="#0f766e" font-size="11.5" font-weight="bold">Adult Supervision Loop</text>
+            <text x="752" y="175" fill="#134e4a" font-size="10.5">Alerts repeat until Adult Confirms;</text>
+            <text x="752" y="190" fill="#134e4a" font-size="10.5">Fault = Rocking Stops + Local Alert</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Practical Full Electrical Circuit Schematic & Deep Engineering Analysis -->
+      <div style="margin-top:22px;" id="circuit-design">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Practical Electrical Circuit Schematic &amp; Deep Hardware Analysis (<code>SC-C4-ELEC-01</code>)</h3>
+            <span style="font-size:12.5px;color:var(--ink-muted);">Includes Schottky UPS OR-ing, Hardware-Series E-Stop + NO Relay, 20 kHz Ultrasonic MOSFET Driver, Stationary Bumper Limits &amp; Microamp Wetness Grid</span>
+          </div>
+          <a class="btn btn-primary btn-sm no-print" href="smart_cradle_circuit_diagram.svg" download="smart_cradle_circuit_diagram.svg">Download Circuit Schematic SVG</a>
+        </div>
+
+        <div class="blueprint-box">
+          <img src="smart_cradle_circuit_diagram.svg" alt="Smart Cradle Concept 4 Practical Electrical Schematic" style="width:100%;height:auto;border-radius:8px;border:1px solid #1e4976;display:block;background:#061224;" />
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th style="width:28%;">Engineering Trap Identified</th><th>Practical Circuit Fix Implemented</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1. SMPS vs. 3S Li-ion Conflict</strong><br><small>Direct paralleling back-feeds 12.6V or browns out MCU on AC loss</small></td><td>Dual <strong>1N5822 Schottky OR-ing diodes (D1, D2)</strong> + <strong>1000 µF buffer (C1)</strong> + <strong>100k/33k mains sense (GPIO34)</strong>; charge 3S pack safely via dedicated 12.6V CC/CV BMS port.</td></tr>
+                <tr><td><strong>2. Software-Only E-Stop Risk</strong><br><small>MCU freeze or shorted FET leaves cradle rocking</small></td><td><strong>Dual-pole DPST SW1 (1NC + 1NO)</strong> &amp; <strong>K1 (NO Relay)</strong> wired on <code>+12V_MOT_SAFE</code>; isolated <code>SW1B (NO)</code> + <code>10 kΩ</code> pull-up senses fault safely on <code>GPIO35</code> (never exposes MCU to 12 V).</td></tr>
+                <tr><td><strong>3. Audible PWM Motor Whine</strong><br><small>500 Hz–2 kHz PWM violates &lt;40 dB sleep limit</small></td><td><strong>IRLZ44N logic-level MOSFET (Q2)</strong> driven at <strong>20 kHz ultrasonic LEDC PWM</strong> (above hearing) with <strong>D5 1N5822 flyback + C2 100 nF snubber</strong> across motor leads.</td></tr>
+                <tr><td><strong>4. Stationary Frame Simplification</strong><br><small>External HC-SR04 ultrasonic sensor unnecessary on fixed crib</small></td><td><strong>Removed HC-SR04</strong> (<code>GPIO32/33</code> left spare) because cradle A-frame rests stationary; internal basket motion safely arrested by <code>±6°</code> bumpers + <code>SW4</code> NC limit switch.</td></tr>
+                <tr><td><strong>5. Wetness Electrolysis &amp; ADC2</strong><br><small>Continuous DC corrodes thread; ADC2 fails during Wi-Fi</small></td><td>Switched excitation via <strong>GPIO27 + R8 (100 kΩ)</strong> pulsed 45 ms every 5 s (<code>≥ 4.5τ</code> for C3 = 100 nF, <strong>≤ 33 µA</strong>, zero electrolysis) read on Wi-Fi-safe <strong>ADC1 (GPIO36)</strong> + <code>BAT54S</code> ESD clamp.</td></tr>
+                <tr><td><strong>6. DFPlayer Speaker Hum &amp; Boot Pins</strong><br><small>Serial ground loop buzz; GPIO12 pull-up bricks ESP32 boot</small></td><td><strong>R9 (1 kΩ)</strong> inline on <code>TX2→RX</code> + <strong>470 µF (C4)</strong> local decoupling; <code>GPIO12</code> left unused; <code>GPIO2</code> (buzzer NPN) kept LOW at boot; <code>GPIO15</code> sinks alarm LED.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ESP32 GPIO</th><th>Net Name</th><th>Hardware Interface &amp; Conditioning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>GPIO36 (VP)</code></td><td><code>WET_GRID_ADC</code></td><td>ADC1 + 100 nF filter (C3) + BAT54S ESD clamp</td></tr>
+                <tr><td><code>GPIO39 (VN)</code></td><td><code>SW_ROCK</code></td><td>Rocking ON/OFF tactile button + ext 10 kΩ PU + 100 nF</td></tr>
+                <tr><td><code>GPIO34</code></td><td><code>MAINS_12V_SNS</code></td><td>100 kΩ / 33 kΩ divider before D1 (2.97 V = AC OK)</td></tr>
+                <tr><td><code>GPIO35</code></td><td><code>ESTOP_SNS</code></td><td>Isolated SW1B aux contact to GND + 10 kΩ pull-up + 100 nF (LOW = tripped)</td></tr>
+                <tr><td><code>GPIO32 / 33</code></td><td><code>SPARE</code></td><td>Unassigned (HC-SR04 removed for stationary frame)</td></tr>
+                <tr><td><code>GPIO25</code></td><td><code>RELAY_K1_EN</code></td><td>2N2222 (Q1) + 1N4148 flyback + 10 kΩ pull-down</td></tr>
+                <tr><td><code>GPIO26</code></td><td><code>MOTOR_PWM</code></td><td>20 kHz LEDC PWM → 220 Ω (R4) → IRLZ44N gate + 10 kΩ PD</td></tr>
+                <tr><td><code>GPIO27</code></td><td><code>WET_EXCIT</code></td><td>Pulsed 3.3 V excitation through 100 kΩ (≤ 33 µA)</td></tr>
+                <tr><td><code>GPIO4</code></td><td><code>DHT22_DATA</code></td><td>1-wire data with 4.7 kΩ pull-up to +3V3_IO</td></tr>
+                <tr><td><code>GPIO16 / 17</code></td><td><code>DF_TX / DF_RX</code></td><td>UART2 (9600 bps) + 1 kΩ series on TX2→RX</td></tr>
+                <tr><td><code>GPIO21 / 22</code></td><td><code>RTC_SDA / SCL</code></td><td>DS3231 I2C bus with 4.7 kΩ pull-ups to +3V3_IO</td></tr>
+                <tr><td><code>GPIO5,18,19,23</code></td><td><code>SD_SPI</code></td><td>MicroSD offline CSV storage (3.3 V VSPI bus)</td></tr>
+                <tr><td><code>GPIO13 / 14</code></td><td><code>LIMIT / ACK</code></td><td>NC bumper limit switch &amp; Adult Ack button (100 nF)</td></tr>
+                <tr><td><code>GPIO2 / 15</code></td><td><code>BUZZ / LED</code></td><td>Q3 2N2222 piezo driver (boot LOW) / Alarm LED sink</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESP32 SOURCE CODE & PLATFORMIO BUILD -->
+    <section class="card" id="esp32-code">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">2B. Embedded C++ / Arduino Firmware (<code>esp32_firmware/</code>)</div>
+          <h2>ESP32 DevKit V1 Control, Fail-Safe &amp; Telemetry Source Code</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a class="btn btn-sm no-print" href="esp32_firmware/smart_cradle_esp32.ino" download="smart_cradle_esp32.ino">Download .ino File</a>
+          <a class="btn btn-sm no-print" href="esp32_firmware/platformio.ini" download="platformio.ini">Download platformio.ini</a>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:var(--ink-muted);">
+        Non-blocking Arduino/PlatformIO firmware matched 1:1 to stationary schematic <code>SC-C4-ELEC-01</code> (20 active GPIOs + <code>GPIO32/33</code> left spare, dual Arduino-ESP32 <code>v2.x/v3.x</code> <code>20 kHz</code> LEDC PWM compatibility, stationary <code>SW4</code> bumper limit + <code>SW1</code> E-Stop interlocks, <code>45 ms</code> RC-settled microamp wetness pulse, hardware K1 cutoff, 10-minute auto-stop timer, Wi-Fi AP HTTP <code>/status</code> + <code>/cmd</code> + <code>/log</code> endpoints, BLE GATT UART service, and DS3231 + MicroSD/SPIFFS offline CSV logger).
+      </p>
+
+      <div class="code-toolbar">
+        <strong style="font-size:12.5px;"><code>esp32_firmware/smart_cradle_esp32.ino</code> (465 lines, C++ / Arduino)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm no-print" onclick="copyCodeBlock('esp32InoCode', this)">Copy .ino Source</button>
+          <button class="btn btn-sm no-print" onclick="downloadTextAs('esp32InoCode', 'smart_cradle_esp32.ino')">Save Copy</button>
+        </div>
+      </div>
+      <pre class="code-panel" id="esp32InoCode">/*
+ * ============================================================================
+ * Smart Cradle Concept 4 (1x1x1 ft Scale Prototype) — ESP32 DevKit V1 Firmware
+ * ============================================================================
+ * Features:
+ *   - 20 kHz Ultrasonic Soft-Start LEDC PWM Rocking (IRLZ44N MOSFET, &lt;40 dB)
+ *   - Stationary Frame Hardware Cutoff (K1 NO Relay + SW1 NC E-Stop + SW4 ±6 deg Limit)
+ *   - Pulsed Microamp Stainless-Thread Wetness Grid (GPIO27 -&gt; 100k -&gt; GPIO36 ADC1)
+ *   - DHT22 Nursery Comfort Monitor (Temp 20-30 C, RH &lt;= 75%)
+ *   - DFPlayer Mini Lullaby Playback (UART2 9600 bps, 1k hum-suppression)
+ *   - Adult-Supervision Acknowledgement Loop (Option 5: alerts repeat until Ack)
+ *   - Offline DS3231-Timestamped CSV Logging to MicroSD (/cradle_log.csv) + SPIFFS
+ *   - Local Wi-Fi Web Control &amp; Telemetry Dashboard + BLE GATT Control Service
+ *
+ * Safety Disclaimer (PDF Page 7 Rules):
+ *   Assisting device only — never replaces adult supervision. Not a medical or
+ *   breathing monitor. Sleep surface remains 0 deg flat. Test with dummies only.
+ * ============================================================================
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;SD.h&gt;
+#include &lt;SPIFFS.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLEUtils.h&gt;
+#include &lt;BLE2902.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;RTClib.h&gt;
+#include &lt;DFRobotDFPlayerMini.h&gt;
+
+// -------------------- 1. CONFLICT-FREE GPIO PIN MAP -------------------------
+static constexpr uint8_t PIN_WET_ADC     = 36; // ADC1_CH0 (Input only, Wi-Fi safe)
+static constexpr uint8_t PIN_SW_ROCK     = 39; // Input only, ext 10k pull-up + 100nF
+static constexpr uint8_t PIN_MAINS_SNS   = 34; // Input only, 100k/33k divider (AC OK)
+static constexpr uint8_t PIN_ESTOP_SNS   = 35; // Input only, ext 10k pull-up (LOW=tripped)
+// GPIO32 &amp; GPIO33 left SPARE (no ultrasonic collision sensor needed on stationary base)
+static constexpr uint8_t PIN_RELAY_K1    = 25; // HIGH=Engage NO Relay (10k pull-down)
+static constexpr uint8_t PIN_MOTOR_PWM   = 26; // 20 kHz LEDC PWM -&gt; 220R -&gt; IRLZ44N
+static constexpr uint8_t PIN_WET_EXCIT   = 27; // 45 ms pulsed 3.3V excitation (&lt;=33 uA)
+static constexpr uint8_t PIN_DHT_DATA    = 4;  // DHT22 Data (+4.7k pull-up)
+static constexpr uint8_t PIN_SW_LIMIT    = 13; // NC Bumper Limit Switch (HIGH=tripped)
+static constexpr uint8_t PIN_SW_ACK      = 14; // Tactile Adult Acknowledge (active LOW)
+static constexpr uint8_t PIN_DF_RX       = 16; // UART2 RX2 &lt;- DFPlayer TX
+static constexpr uint8_t PIN_DF_TX       = 17; // UART2 TX2 -&gt; 1k -&gt; DFPlayer RX
+static constexpr uint8_t PIN_SD_CS       = 5;  // VSPI Chip Select
+static constexpr uint8_t PIN_BUZZER      = 2;  // 2N2222 NPN Piezo (10k PD keeps LOW boot)
+static constexpr uint8_t PIN_ALARM_LED   = 15; // Active-LOW Alarm LED sink (+3V3-&gt;330R)
+
+// -------------------- 2. THRESHOLDS &amp; TIMING CONSTANTS ----------------------
+static constexpr uint32_t PWM_FREQ_HZ          = 20000; // Ultrasonic, zero audible whine
+static constexpr uint8_t  PWM_RES_BITS         = 8;     // 0..255 duty
+static constexpr uint8_t  PWM_TARGET_DUTY      = 115;   // ~45% gentle soothing speed
+static constexpr uint32_t ROCK_AUTO_STOP_MS    = 600000UL; // 10 min safety auto-stop
+static constexpr uint32_t RAMP_STEP_MS         = 30;    // Smooth 1.5 s soft-start ramp
+static constexpr uint32_t ENV_POLL_MS          = 2000;
+static constexpr uint32_t WET_POLL_MS          = 5000;
+static constexpr uint32_t LOG_INTERVAL_MS      = 30000;
+static constexpr uint32_t WET_EXCIT_SETTLE_MS  = 45;    // &gt;= 4.5*RC for R8=100k, C3=100nF (tau=10ms)
+static constexpr uint16_t WET_THRESHOLD_MV     = 1450;  // Wetness conducts divider (&lt;78k ohm)
+static constexpr uint8_t  PWM_LEDC_CHANNEL     = 0;     // Used on Arduino-ESP32 v2.x cores
+static constexpr float    TEMP_MIN_C           = 20.0f;
+static constexpr float    TEMP_MAX_C           = 30.0f;
+static constexpr float    RH_MAX_PCT           = 75.0f;
+
+// Wi-Fi AP fallback + optional STA credentials
+const char* AP_SSID = "SmartCradle_C4_AP";
+const char* AP_PASS = "cradle1234";
+
+// BLE UUIDs (Nordic UART-style control service)
+#define BLE_SVC_UUID "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+#define BLE_RX_UUID  "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
+#define BLE_TX_UUID  "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+
+// -------------------- 3. HARDWARE &amp; STATE OBJECTS ---------------------------
+enum class CradleState : uint8_t { IDLE, SOOTHING, ALERT_ESCALATION, FAILSAFE_HALT };
+
+DHT dht(PIN_DHT_DATA, DHT22);
+RTC_DS3231 rtc;
+HardwareSerial dfSerial(2);
+DFRobotDFPlayerMini dfPlayer;
+WebServer webServer(80);
+BLECharacteristic* bleTxChar = nullptr;
+
+CradleState state = CradleState::IDLE;
+bool rtcReady = false;
+bool sdReady = false;
+bool dfReady = false;
+bool spiffsReady = false;
+bool bleConnected = false;
+
+bool rockingRequested = false;
+bool lullabyActive = false;
+bool wetnessDetected = false;
+bool envOutOfRange = false;
+bool limitTripped = false;
+bool estopTripped = false;
+bool mainsPresent = true;
+bool ackPending = false;
+String activeAlertReason = "NONE";
+
+float tempC = 26.0f;
+float rhPct = 52.0f;
+uint16_t wetnessMv = 3200;
+uint8_t currentPwm = 0;
+
+uint32_t rockStartedAt = 0;
+uint32_t lastRampAt = 0;
+uint32_t lastEnvAt = 0;
+uint32_t lastWetAt = 0;
+uint32_t lastLogAt = 0;
+uint32_t lastAlertBeepAt = 0;
+bool alarmPhase = false;
+
+// -------------------- 4. HELPER UTILITIES -----------------------------------
+String isoTimestamp() {
+  if (rtcReady) {
+    DateTime now = rtc.now();
+    char buf[24];
+    snprintf(buf, sizeof(buf), "%04d-%02d-%02dT%02d:%02d:%02d",
+             now.year(), now.month(), now.day(), now.hour(), now.minute(), now.second());
+    return String(buf);
+  }
+  char buf[20];
+  snprintf(buf, sizeof(buf), "UP+%lus", millis() / 1000UL);
+  return String(buf);
+}
+
+const char* stateName(CradleState s) {
+  switch (s) {
+    case CradleState::IDLE: return "IDLE";
+    case CradleState::SOOTHING: return "SOOTHING";
+    case CradleState::ALERT_ESCALATION: return "ALERT_ESCALATION";
+    case CradleState::FAILSAFE_HALT: return "FAILSAFE_HALT";
+  }
+  return "UNKNOWN";
+}
+
+void logCsvEvent(const char* eventTag) {
+  char line[160];
+  snprintf(line, sizeof(line), "%s,%s,%s,%.1f,%.1f,%u,%d,%d,%d,%d,%s\n",
+           isoTimestamp().c_str(), eventTag, stateName(state),
+           tempC, rhPct, wetnessMv,
+           mainsPresent ? 1 : 0, estopTripped ? 1 : 0, limitTripped ? 1 : 0, ackPending ? 1 : 0,
+           activeAlertReason.c_str());
+
+  if (sdReady) {
+    File f = SD.open("/cradle_log.csv", FILE_APPEND);
+    if (f) { f.print(line); f.close(); }
+  }
+  if (spiffsReady) {
+    File f2 = SPIFFS.open("/cradle_log.csv", FILE_APPEND);
+    if (f2) {
+      if (f2.size() &lt; 65536) f2.print(line);
+      f2.close();
+    }
+  }
+}
+
+void setMotorHardware(bool relayOn, uint8_t pwmDuty) {
+  digitalWrite(PIN_RELAY_K1, relayOn ? HIGH : LOW);
+  uint8_t outDuty = relayOn ? pwmDuty : 0;
+#if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  ledcWrite(PIN_MOTOR_PWM, outDuty);
+#else
+  ledcWrite(PWM_LEDC_CHANNEL, outDuty);
+#endif
+}
+
+void triggerAlert(const char* reason, bool haltMotor) {
+  ackPending = true;
+  activeAlertReason = reason;
+  if (haltMotor) {
+    rockingRequested = false;
+    currentPwm = 0;
+    setMotorHardware(false, 0);
+    state = CradleState::FAILSAFE_HALT;
+  } else if (state != CradleState::FAILSAFE_HALT) {
+    state = CradleState::ALERT_ESCALATION;
+  }
+  logCsvEvent(reason);
+}
+
+void acknowledgeAlerts() {
+  if (!estopTripped &amp;&amp; !limitTripped) {
+    ackPending = false;
+    wetnessDetected = false;
+    envOutOfRange = false;
+    activeAlertReason = "NONE";
+    digitalWrite(PIN_BUZZER, LOW);
+    digitalWrite(PIN_ALARM_LED, HIGH); // Active-LOW off
+    state = rockingRequested ? CradleState::SOOTHING : CradleState::IDLE;
+    logCsvEvent("ADULT_ACK_CLEAR");
+  }
+}
+
+// -------------------- 5. SENSOR POLLING FUNCTIONS ---------------------------
+void pollSafetySwitches() {
+  bool estopNow = (digitalRead(PIN_ESTOP_SNS) == LOW);
+  bool limitNow = (digitalRead(PIN_SW_LIMIT) == HIGH); // NC switch opens on over-travel -&gt; pull-up HIGH
+  bool mainsNow = (analogReadMilliVolts(PIN_MAINS_SNS) &gt; 1800);
+
+  if (estopNow &amp;&amp; !estopTripped) {
+    estopTripped = true;
+    triggerAlert("ESTOP_HARD_CUTOFF", true);
+  } else if (!estopNow &amp;&amp; estopTripped) {
+    estopTripped = false;
+    logCsvEvent("ESTOP_RELEASED");
+  }
+
+  if (limitNow &amp;&amp; !limitTripped) {
+    limitTripped = true;
+    if (state == CradleState::SOOTHING || rockingRequested) {
+      triggerAlert("LIMIT_BUMPER_TRIP", true);
+    }
+  } else if (!limitNow &amp;&amp; limitTripped) {
+    limitTripped = false;
+  }
+
+  if (mainsNow != mainsPresent) {
+    mainsPresent = mainsNow;
+    logCsvEvent(mainsPresent ? "MAINS_12V_RESTORED" : "POWER_CUT_18650_BACKUP");
+  }
+
+  // Tactile buttons with falling-edge detection + 200 ms debounce (prevents hold double-toggle)
+  static bool prevAckLevel = HIGH;
+  static bool prevRockLevel = HIGH;
+  static uint32_t lastAckMs = 0;
+  static uint32_t lastRockMs = 0;
+
+  bool ackLevel = digitalRead(PIN_SW_ACK);
+  if (prevAckLevel == HIGH &amp;&amp; ackLevel == LOW &amp;&amp; (millis() - lastAckMs &gt; 200)) {
+    lastAckMs = millis();
+    acknowledgeAlerts();
+  }
+  prevAckLevel = ackLevel;
+
+  bool rockLevel = digitalRead(PIN_SW_ROCK);
+  if (prevRockLevel == HIGH &amp;&amp; rockLevel == LOW &amp;&amp; (millis() - lastRockMs &gt; 200)) {
+    lastRockMs = millis();
+    if (!estopTripped &amp;&amp; !limitTripped) {
+      rockingRequested = !rockingRequested;
+      if (rockingRequested) {
+        rockStartedAt = millis();
+        state = ackPending ? CradleState::ALERT_ESCALATION : CradleState::SOOTHING;
+        logCsvEvent("BTN_ROCK_START");
+      } else {
+        state = ackPending ? CradleState::ALERT_ESCALATION : CradleState::IDLE;
+        logCsvEvent("BTN_ROCK_STOP");
+      }
+    }
+  }
+  prevRockLevel = rockLevel;
+}
+
+void pollWetnessGrid() {
+  if (millis() - lastWetAt &lt; WET_POLL_MS) return;
+  lastWetAt = millis();
+
+  // Pulsed 45 ms read (&gt;= 4.5*tau for R8=100k, C3=100nF) at &lt;=33 uA peak, 0.9% duty
+  digitalWrite(PIN_WET_EXCIT, HIGH);
+  delay(WET_EXCIT_SETTLE_MS);
+  wetnessMv = analogReadMilliVolts(PIN_WET_ADC);
+  digitalWrite(PIN_WET_EXCIT, LOW);
+
+  if (wetnessMv &lt; WET_THRESHOLD_MV &amp;&amp; !wetnessDetected) {
+    wetnessDetected = true;
+    triggerAlert("WETNESS_DETECTED", false);
+  }
+}
+
+void pollEnvironment() {
+  if (millis() - lastEnvAt &lt; ENV_POLL_MS) return;
+  lastEnvAt = millis();
+
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (!isnan(t) &amp;&amp; !isnan(h)) {
+    tempC = t;
+    rhPct = h;
+    bool out = (tempC &lt; TEMP_MIN_C || tempC &gt; TEMP_MAX_C || rhPct &gt; RH_MAX_PCT);
+    if (out &amp;&amp; !envOutOfRange) {
+      envOutOfRange = true;
+      triggerAlert("ENV_COMFORT_ALERT", false);
+    }
+  }
+}
+
+// -------------------- 6. MOTOR RAMP, AUDIO &amp; ALERT ESCALATION ---------------
+void updateActuators() {
+  bool canRock = rockingRequested &amp;&amp; !estopTripped &amp;&amp; !limitTripped &amp;&amp;
+                 (state == CradleState::SOOTHING || state == CradleState::ALERT_ESCALATION);
+
+  // Enforce 10-minute auto-stop safety timer (PDF Option 2/5)
+  if (canRock &amp;&amp; (millis() - rockStartedAt &gt;= ROCK_AUTO_STOP_MS)) {
+    rockingRequested = false;
+    canRock = false;
+    state = ackPending ? CradleState::ALERT_ESCALATION : CradleState::IDLE;
+    logCsvEvent("ROCK_AUTO_STOP_10MIN");
+  }
+
+  if (millis() - lastRampAt &gt;= RAMP_STEP_MS) {
+    lastRampAt = millis();
+    if (canRock &amp;&amp; currentPwm &lt; PWM_TARGET_DUTY) currentPwm += 3;
+    else if (!canRock &amp;&amp; currentPwm &gt; 0) currentPwm = (currentPwm &gt;= 6) ? currentPwm - 6 : 0;
+    setMotorHardware(currentPwm &gt; 0, currentPwm);
+  }
+
+  // Adult Supervision Escalating Local Alert (repeats until acknowledged)
+  if (ackPending) {
+    if (millis() - lastAlertBeepAt &gt;= 750) {
+      lastAlertBeepAt = millis();
+      alarmPhase = !alarmPhase;
+      digitalWrite(PIN_BUZZER, alarmPhase ? HIGH : LOW);
+      digitalWrite(PIN_ALARM_LED, alarmPhase ? LOW : HIGH); // Active LOW
+    }
+  } else {
+    digitalWrite(PIN_BUZZER, LOW);
+    digitalWrite(PIN_ALARM_LED, HIGH);
+  }
+}
+
+// -------------------- 7. COMMAND HANDLER (WEB + BLE) ------------------------
+void handleCommand(const String&amp; cmd) {
+  if (cmd == "ROCK_ON" &amp;&amp; !estopTripped &amp;&amp; !limitTripped) {
+    rockingRequested = true;
+    rockStartedAt = millis();
+    state = ackPending ? CradleState::ALERT_ESCALATION : CradleState::SOOTHING;
+    logCsvEvent("REMOTE_ROCK_ON");
+  } else if (cmd == "ROCK_OFF") {
+    rockingRequested = false;
+    state = ackPending ? CradleState::ALERT_ESCALATION : CradleState::IDLE;
+    logCsvEvent("REMOTE_ROCK_OFF");
+  } else if (cmd == "LULLABY_TOGGLE" &amp;&amp; dfReady) {
+    lullabyActive = !lullabyActive;
+    if (lullabyActive) dfPlayer.loop(1);
+    else dfPlayer.pause();
+    logCsvEvent(lullabyActive ? "LULLABY_ON" : "LULLABY_OFF");
+  } else if (cmd == "ACK") {
+    acknowledgeAlerts();
+  }
+}
+
+class BleRxCallback : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic* pChar) override {
+    String val = pChar-&gt;getValue().c_str();
+    val.trim();
+    if (val.length() &gt; 0) handleCommand(val);
+  }
+};
+
+String buildJsonTelemetry() {
+  char buf[260];
+  snprintf(buf, sizeof(buf),
+           "{\"ts\":\"%s\",\"state\":\"%s\",\"pwm\":%u,\"temp\":%.1f,\"rh\":%.1f,"
+           "\"wet_mv\":%u,\"wet\":%s,\"mains\":%s,\"estop\":%s,"
+           "\"limit\":%s,\"ack_pending\":%s,\"alert\":\"%s\"}",
+           isoTimestamp().c_str(), stateName(state), currentPwm, tempC, rhPct,
+           wetnessMv, wetnessDetected ? "true" : "false",
+           mainsPresent ? "true" : "false", estopTripped ? "true" : "false",
+           limitTripped ? "true" : "false",
+           ackPending ? "true" : "false", activeAlertReason.c_str());
+  return String(buf);
+}
+
+// -------------------- 8. SETUP &amp; NON-BLOCKING LOOP --------------------------
+void setup() {
+  Serial.begin(115200);
+
+  // Fail-safe output initialization FIRST
+  pinMode(PIN_RELAY_K1, OUTPUT);   digitalWrite(PIN_RELAY_K1, LOW);
+  pinMode(PIN_BUZZER, OUTPUT);     digitalWrite(PIN_BUZZER, LOW);
+  pinMode(PIN_ALARM_LED, OUTPUT);  digitalWrite(PIN_ALARM_LED, HIGH);
+  pinMode(PIN_WET_EXCIT, OUTPUT);  digitalWrite(PIN_WET_EXCIT, LOW);
+
+  pinMode(PIN_WET_ADC, INPUT);
+  pinMode(PIN_SW_ROCK, INPUT);
+  pinMode(PIN_MAINS_SNS, INPUT);
+  pinMode(PIN_ESTOP_SNS, INPUT);
+  pinMode(PIN_SW_ACK, INPUT_PULLUP);
+  pinMode(PIN_SW_LIMIT, INPUT_PULLUP);
+
+#if defined(ESP_ARDUINO_VERSION_MAJOR) &amp;&amp; ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  ledcAttach(PIN_MOTOR_PWM, PWM_FREQ_HZ, PWM_RES_BITS);
+  ledcWrite(PIN_MOTOR_PWM, 0);
+#else
+  ledcSetup(PWM_LEDC_CHANNEL, PWM_FREQ_HZ, PWM_RES_BITS);
+  ledcAttachPin(PIN_MOTOR_PWM, PWM_LEDC_CHANNEL);
+  ledcWrite(PWM_LEDC_CHANNEL, 0);
+#endif
+
+  Wire.begin(21, 22);
+  rtcReady = rtc.begin();
+  dht.begin();
+  spiffsReady = SPIFFS.begin(true);
+  if (spiffsReady &amp;&amp; !SPIFFS.exists("/cradle_log.csv")) {
+    File f2 = SPIFFS.open("/cradle_log.csv", FILE_WRITE);
+    if (f2) { f2.println("timestamp,event,state,temp_c,rh_pct,wet_mv,mains,estop,limit_sw,ack_pending,alert"); f2.close(); }
+  }
+
+  SPI.begin(18, 19, 23, PIN_SD_CS);
+  sdReady = SD.begin(PIN_SD_CS);
+  if (sdReady &amp;&amp; !SD.exists("/cradle_log.csv")) {
+    File f = SD.open("/cradle_log.csv", FILE_WRITE);
+    if (f) { f.println("timestamp,event,state,temp_c,rh_pct,wet_mv,mains,estop,limit_sw,ack_pending,alert"); f.close(); }
+  }
+
+  dfSerial.begin(9600, SERIAL_8N1, PIN_DF_RX, PIN_DF_TX);
+  dfReady = dfPlayer.begin(dfSerial, true, false);
+  if (dfReady) dfPlayer.volume(16); // Soft lullaby volume
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(AP_SSID, AP_PASS);
+  webServer.on("/status", []() { webServer.send(200, "application/json", buildJsonTelemetry()); });
+  webServer.on("/cmd", []() {
+    if (webServer.hasArg("c")) handleCommand(webServer.arg("c"));
+    webServer.send(200, "application/json", buildJsonTelemetry());
+  });
+  webServer.on("/log", []() {
+    if (sdReady &amp;&amp; SD.exists("/cradle_log.csv")) {
+      File f = SD.open("/cradle_log.csv", FILE_READ);
+      if (f) { webServer.streamFile(f, "text/csv"); f.close(); return; }
+    }
+    if (spiffsReady &amp;&amp; SPIFFS.exists("/cradle_log.csv")) {
+      File f2 = SPIFFS.open("/cradle_log.csv", FILE_READ);
+      if (f2) { webServer.streamFile(f2, "text/csv"); f2.close(); return; }
+    }
+    webServer.send(404, "text/plain", "Log file unavailable");
+  });
+  webServer.begin();
+
+  BLEDevice::init("SmartCradle_C4");
+  BLEServer* pServer = BLEDevice::createServer();
+  BLEService* pSvc = pServer-&gt;createService(BLE_SVC_UUID);
+  bleTxChar = pSvc-&gt;createCharacteristic(BLE_TX_UUID, BLECharacteristic::PROPERTY_NOTIFY);
+  bleTxChar-&gt;addDescriptor(new BLE2902());
+  BLECharacteristic* bleRx = pSvc-&gt;createCharacteristic(BLE_RX_UUID, BLECharacteristic::PROPERTY_WRITE);
+  bleRx-&gt;setCallbacks(new BleRxCallback());
+  pSvc-&gt;start();
+  BLEDevice::startAdvertising();
+
+  logCsvEvent("BOOT_READY");
+}
+
+void loop() {
+  pollSafetySwitches();
+  pollWetnessGrid();
+  pollEnvironment();
+  updateActuators();
+  webServer.handleClient();
+
+  if (millis() - lastLogAt &gt;= LOG_INTERVAL_MS) {
+    lastLogAt = millis();
+    logCsvEvent("PERIODIC_TELEMETRY");
+    if (bleTxChar) {
+      String j = buildJsonTelemetry();
+      bleTxChar-&gt;setValue(j.c_str());
+      bleTxChar-&gt;notify();
+    }
+  }
+}</pre>
+
+      <details style="margin-top:10px;">
+        <summary><code>esp32_firmware/platformio.ini</code> — Build &amp; Library Manifest (Arduino Framework)</summary>
+        <div class="code-toolbar">
+          <span style="font-size:12px;color:var(--ink-muted);">Compatible with PlatformIO (<code>espressif32</code>) and Arduino IDE</span>
+          <button class="btn btn-sm no-print" onclick="copyCodeBlock('pioIniCode', this)">Copy platformio.ini</button>
+        </div>
+        <pre class="code-panel" id="pioIniCode" style="max-height:190px;">[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+lib_deps =
+  adafruit/DHT sensor library@^1.4.6
+  adafruit/Adafruit Unified Sensor@^1.1.14
+  adafruit/RTClib@^2.1.4
+  dfrobot/DFRobotDFPlayerMini@^1.0.6</pre>
+      </details>
+    </section>
+
+    <!-- 28 Q&A REQUIREMENTS MATRIX -->
+    <section class="card" id="qa-matrix">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">3. Requirements Elicitation (100% of Spreadsheet Q&amp;A)</div>
+          <h2>28-Question Functional, Objective &amp; Constraint Discovery Table</h2>
+        </div>
+        <span id="qaCountBadge" class="pill pill-slate">Showing 28 of 28</span>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="qaSearch" class="search-input" placeholder="Search questions or answers (e.g., ESP32, 40 dB, DHT22, 18650, cotton, E-stop)..." />
+        <div class="tab-group" id="qaFilters">
+          <button class="tab-btn active" data-filter="all">All (28)</button>
+          <button class="tab-btn" data-filter="objective">Objective (8)</button>
+          <button class="tab-btn" data-filter="constraint">Constraint (7)</button>
+          <button class="tab-btn" data-filter="function">Function (13)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th style="width:36%;">Question</th>
+              <th>Answer</th>
+              <th class="center" style="width:95px;">Objective</th>
+              <th class="center" style="width:95px;">Constraint</th>
+              <th class="center" style="width:95px;">Function</th>
+            </tr>
+          </thead>
+          <tbody id="qaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MORPHOLOGICAL CHART -->
+    <section class="card" id="morphological">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">4. Activity 3 — Design Space Exploration</div>
+          <h2>Morphological Chart (6 Function Groups, 19 Subfunctions × 4 Means)</h2>
+        </div>
+        <span class="pill pill-teal">Highlighted cells = Concept 4 Selected Means</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:55px;">Sr.</th>
+              <th style="width:18%;">Subfunctions</th>
+              <th>Means 1 (Ultra-Budget)</th>
+              <th>Means 2 (Recommended Budget)</th>
+              <th>Means 3 (Mid-Budget)</th>
+              <th>Means 4 (Alternative)</th>
+            </tr>
+          </thead>
+          <tbody id="morphBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONCEPT GENERATION & PUGH SELECTION -->
+    <section class="card" id="concepts">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">5. Concept Synthesis &amp; Trade-Off Analysis</div>
+          <h2>Concept Generation Matrix (5 Concepts) &amp; Weighted Pugh Selection</h2>
+        </div>
+        <div class="tab-group">
+          <button class="tab-btn active" id="btnPughWeighted" onclick="setPughMode('weighted')">Weighted Score (+W / +2W / −W)</button>
+          <button class="tab-btn" id="btnPughUnweighted" onclick="setPughMode('unweighted')">Unweighted Count (+1 / +2 / −1)</button>
+        </div>
+      </div>
+
+      <h3>Concept Selection Matrix (Weighted Pugh Evaluation — Datum: Concept 2)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th>Selection Criteria</th>
+              <th class="center" style="width:70px;">Weight</th>
+              <th class="center">Concept 1<br><small>(Wood + BLE)</small></th>
+              <th class="center">Concept 2<br><small>(UPVC Datum)</small></th>
+              <th class="center">Concept 3<br><small>(Stepper Mid)</small></th>
+              <th class="center highlight-col">Concept 4 ★<br><small>(MS + ESP32)</small></th>
+              <th class="center">Concept 5<br><small>(Plywood + Wi-Fi)</small></th>
+            </tr>
+          </thead>
+          <tbody id="pughBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pugh-bars" id="pughBars"></div>
+
+      <h3 style="margin-top:26px;">Concept Generation Matrix (5 Budget-Tier Concepts × 19 Subfunctions)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th style="width:17%;">Subfunctions</th>
+              <th>Concept 1 (Wood + BLE)</th>
+              <th>Concept 2 (UPVC Basic)</th>
+              <th>Concept 3 (Stepper Mid)</th>
+              <th class="highlight-col">Concept 4 (MS + ESP32 Best Budget) ★</th>
+              <th>Concept 5 (Plywood + Wi-Fi)</th>
+            </tr>
+          </thead>
+          <tbody id="conceptGenBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BOM, POWER BUDGET & MASS PLAN -->
+    <section class="card" id="bom-power">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">6. Costing, Electrical Power &amp; Mass Engineering</div>
+          <h2>Concept 4 Bill of Materials (BOM), Power Budget &amp; 18650 Runtime Plan</h2>
+        </div>
+        <span class="pill pill-teal">Total BOM: ₹3,730 / ₹4,500 Budget (82.9%)</span>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
+          <span>Material Budget Utilization: ₹3,730 used of ₹4,500 ($55) target (Stationary Base, HC-SR04 removed)</span>
+          <span style="color:var(--teal);">₹770 Contingency Buffer (17.1%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:82.9%;"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:55px;">Sr. No.</th>
+              <th>Subsystem / Function</th>
+              <th>Selected Budget Material / Part</th>
+              <th>Specification / Grade</th>
+              <th class="center" style="width:60px;">Qty</th>
+              <th class="num" style="width:110px;">Unit Cost (₹)</th>
+              <th class="num" style="width:110px;">Total Cost (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top:12px;">
+        <strong>Stationary 1×1×1 ft Budget Verification (₹3,730 Total — ₹770 Under ₹4,500):</strong> Designed with <code>12×12×1.0 mm</code> CRCA MS legs, scalloped <code>4 mm</code> frosted PMMA acrylic walls, quilted cotton mattress, Scotch-yoke 12V worm-gear drive (<code>₹380</code>), and the <strong>Discrete Protection Pack (₹180)</strong> across 11 subsystems (with external HC-SR04 removed for a stationary nursery base, saving ₹50 → <strong>₹3,730</strong> / 82.9% of ₹4,500).
+      </div>
+
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card" style="padding:16px;background:var(--surface-alt);">
+          <h3>Power Budget &amp; 4–6 h Backup Sizing (&lt; 25 W)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Load Component</th><th class="num">Typical (W)</th><th class="num">Peak (W)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ESP32 DevKit V1 (Wi-Fi/BLE active)</td><td class="num">0.60</td><td class="num">1.20</td></tr>
+                <tr><td>12V Worm-Gear DC Motor (30 RPM, light swing)</td><td class="num">4.80</td><td class="num">9.60</td></tr>
+                <tr><td>DFPlayer Mini + 3W 4Ω Speaker (lullaby)</td><td class="num">0.80</td><td class="num">2.50</td></tr>
+                <tr><td>DHT22 + DS3231 + MicroSD + K1 Relay + Limit SW4</td><td class="num">0.38</td><td class="num">0.75</td></tr>
+                <tr><td>LM2596 Conversion Loss + Piezo/LED</td><td class="num">0.55</td><td class="num">1.10</td></tr>
+                <tr><td><strong>Total System Power (&lt; 25 W Limit)</strong></td><td class="num"><strong>7.13 W</strong></td><td class="num"><strong>15.15 W</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-muted);margin-top:10px;margin-bottom:0;">
+            <strong>Backup Calculation:</strong> A 3S 18650 Li-ion pack (11.1 V nominal × 2,600 mAh = <strong>28.86 Wh</strong>, ~25 Wh usable via BMS) supports ~<strong>4.5–6.0 hours</strong> at typical intermittent duty (e.g., 25–35% rocking duty + continuous sensing) or ~3.5 hours continuous rocking, meeting the 4–6 h power-cut constraint.
+          </p>
+        </div>
+
+        <div class="card" style="padding:16px;background:var(--surface-alt);">
+          <h3>Verified <code>text-to-cad</code> Mass Breakdown (&lt; 15 kg Constraint)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Assembly Group (<code>cad model inspect</code>)</th><th class="num">CAD Mass (kg)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>12×12 CRCA MS A-Frame, Gussets, Feet &amp; ±6° Stops (28 parts)</td><td class="num">0.952 kg</td></tr>
+                <tr><td>4 mm Scalloped Frosted PMMA Basket (0.453 kg) + Hangers/Lug/Strikers (0.123 kg)</td><td class="num">0.576 kg</td></tr>
+                <tr><td>Firm 0° Cotton Mattress Pad (0.120 kg) + Wetness Grid (0.017 kg)</td><td class="num">0.137 kg</td></tr>
+                <tr><td>12V Worm-Gear Drive, 608ZZ Bearings, Crank, Guard &amp; M6 Lock (13 parts)</td><td class="num">0.339 kg</td></tr>
+                <tr><td>3D ESP32 PCB Assembly (0.310 kg) + 3×18650 Cells/BMS &amp; Speaker (43 parts)</td><td class="num">0.590 kg</td></tr>
+                <tr><td><strong>Total Verified CAD Mass (&lt; 15.0 kg Target)</strong></td><td class="num"><strong>2.595 kg</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-muted);margin-top:10px;margin-bottom:0;">
+            <strong>Scale &amp; Material Optimization:</strong> Redesigning into a true <strong>1×1×1 ft (294.0 × 276.0 × 293.0 mm)</strong> hollow CRCA MS + 4 mm frosted acrylic assembly cut total mass from the earlier oversized 14.30 kg model down to <strong>2.595 kg</strong> across <strong>99 parts</strong> with <strong>0 interference findings</strong> across all poses.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PDF PROBLEM STATEMENT OPTIONS (ALL 5 OPTIONS + PAGE 1 COMPARISON) -->
+    <section class="card" id="pdf-options">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">7. Engineering Exploration PDF — Complete Coverage (Pages 1–6)</div>
+          <h2>Problem Statement Options 1–5 &amp; Scope Comparison</h2>
+        </div>
+        <div class="tab-group">
+          <button class="tab-btn active" id="btnModeTab" onclick="setPdfViewMode('tabs')">Tabbed Explorer</button>
+          <button class="tab-btn" id="btnModeAll" onclick="setPdfViewMode('all')">Show All 5 Options</button>
+        </div>
+      </div>
+
+      <h3>Quick Comparison Table (PDF — Page 1)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Covers</th>
+              <th>Complexity</th>
+              <th>Testing</th>
+              <th>Build time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Controlled rocking</strong></td><td>Rocking only</td><td>Low</td><td>Easy</td><td>Short</td></tr>
+            <tr><td><strong>2. Cry-responsive + alert</strong></td><td>Rocking + alert</td><td>Medium</td><td>Medium</td><td>Medium</td></tr>
+            <tr><td><strong>3. Condition monitoring</strong></td><td>Alerts only</td><td>Low</td><td>Easy</td><td>Short</td></tr>
+            <tr><td><strong>4. Wake-up / activity alert</strong></td><td>Alerts only</td><td>Medium</td><td>Hard (dummy rig)</td><td>Medium</td></tr>
+            <tr class="highlight-col"><td><strong>5. Integrated + supervision loop ★</strong></td><td>Full need</td><td>High</td><td>Hard</td><td>Long</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <strong>Suggested Choice Guidance (PDF Page 1):</strong> Option 2 covers rocking, alerts and supervision in a realistic scope. Choose Option 5 only if your group has the time and skills, or <strong>build a core version of it first</strong>. Options 1, 3 and 4 each cover only part of the need, so combine them if you pick one of those. <em>Note: the exact ranges and numbers in the metrics are suggested starting points. Your group should confirm targets with your instructor and any applicable safety standard.</em>
+      </div>
+
+      <div class="tab-group" id="pdfOptionTabs" style="margin-top:14px;"></div>
+      <div id="pdfOptionContainer"></div>
+    </section>
+
+    <!-- SAFETY RULES, RECONCILIATION, TEST PLAN & DECISION NOTES -->
+    <section class="card" id="safety-plan">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">8. PDF Page 7 Mandatory Rules, Design Reconciliation &amp; Verification Plan</div>
+          <h2>Safety Rules, Standards, Phased Implementation &amp; Decision Notes</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout-amber callout">
+          <h3 style="color:#92400e;">Design Rules for Every Option (PDF Page 7)</h3>
+          <ul class="clean">
+            <li><strong>Flat, firm sleep surface.</strong> No incline and no soft or loose items added to the sleep area.</li>
+            <li><strong>Stable and tip-resistant.</strong> Rocking must be limited by hardware stops and must not risk tipping.</li>
+            <li><strong>No entrapment or pinch points.</strong> Moving parts are enclosed; gaps and openings are checked.</li>
+            <li><strong>Electrical safety.</strong> Use low voltage, keep wiring out of reach and insulated, and keep any battery compartment secured.</li>
+            <li><strong>Fail-safe behaviour.</strong> If power, sensor or connection fails, the cradle should stop in a stable state and the caregiver should still be alerted locally.</li>
+            <li><strong>Privacy.</strong> If a microphone is used, process audio on the device and avoid storing recordings.</li>
+          </ul>
+        </div>
+        <div class="callout-rose callout">
+          <h3 style="color:#881337;">Wording Rules &amp; Applicable Standards (PDF Page 7)</h3>
+          <ul class="clean">
+            <li>Do <strong>not</strong> claim the product detects or prevents medical conditions, breathing problems or SIDS.</li>
+            <li>State that alerts ask an adult to check on the infant. They <strong>never replace supervision</strong>.</li>
+            <li>Describe alerts as being about <strong>"relevant changes"</strong> such as crying, waking, temperature or wetness.</li>
+            <li>Test with <strong>dolls, dummies or recordings</strong>. Do <strong>not</strong> test with a real infant.</li>
+          </ul>
+          <p style="margin-top:10px;margin-bottom:0;font-size:13px;">
+            <strong>Standards to look up:</strong> US CPSC mandatory standard <strong>16 CFR Part 1218</strong> (incorporates <strong>ASTM F2194</strong>) for bassinets and cradles, and <strong>16 CFR Part 1236</strong> for infant sleep products. Outside the United States, ask your instructor which local standards apply, and check current versions before using any figures from them.
+          </p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px;">Design Reconciliation: Aligning Spreadsheet Concept 4 with PDF Page 7 Safety Rules</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Potential Conflict / Area</th>
+              <th>Spreadsheet Item</th>
+              <th>PDF Page 7 Rule</th>
+              <th>Engineered Resolution in Final Plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sleep Surface Angle</strong></td>
+              <td>M8 threaded steel rod + knob ("Cradle Repositioning")</td>
+              <td>Flat, firm sleep surface — <strong>no incline</strong></td>
+              <td>Lock basket strictly horizontal (<strong>0°</strong>) during infant sleep via mechanical pin; use M8 rod only for floor-leveling or transport locking.</td>
+            </tr>
+            <tr>
+              <td><strong>Mattress &amp; Wetness Grid</strong></td>
+              <td>Washable quilted cotton liner + foam pad + conductive thread</td>
+              <td>Firm surface; no soft/loose items; sensors covered &amp; unreachable</td>
+              <td>Use a firm, tautly fitted pad with zero loose pillows/blankets; stitch stainless thread beneath a waterproof-breathable layer with insulated channels.</td>
+            </tr>
+            <tr>
+              <td><strong>Rocking Travel Limit</strong></td>
+              <td>Crank-rocker + ESP32 PWM speed control</td>
+              <td>Limited by <strong>hardware stops</strong>, not only software; no pinch points</td>
+              <td>Install rigid MS/rubber physical angle stops on A-frame pivots plus sheet/ABS guards around the crank linkage and worm-gear motor.</td>
+            </tr>
+            <tr>
+              <td><strong>Alert &amp; Network Loss</strong></td>
+              <td>ESP32 Wi-Fi/BLE mobile push + MicroSD offline logging</td>
+              <td>Fail-safe stop + local alert + adult acknowledgement required</td>
+              <td>On power/Wi-Fi/sensor fault, 5V relay opens to halt motor gently, local piezo/LED repeats until adult button/app acknowledgement, and CSV logs to MicroSD.</td>
+            </tr>
+            <tr>
+              <td><strong>Collision Avoidance vs. Stationary Base</strong></td>
+              <td>Spreadsheet suggested HC-SR04 obstacle cutoff</td>
+              <td>Stable and stationary; cradle base must not roam or tip</td>
+              <td><strong>HC-SR04 removed</strong> (<code>GPIO32/33</code> left spare) because A-frame rests stationary on rubberized floor pads; inner basket swing strictly limited by physical <code>±6°</code> bumpers + <code>SW4</code> NC limit switch.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:20px;">Phased Implementation Roadmap &amp; Bench Verification Plan</h3>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Phase</th><th>Scope &amp; Deliverables</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Phase 1</strong><br><small>Mechanical Core</small></td><td>Fabricate stationary 1×1×1 ft knock-down 12×12 CRCA MS A-frame, 4 mm scalloped PMMA basket, 608ZZ pivots, ±6° bumpers, Scotch-yoke pinch guard, and 0° flat-lock M6 mechanism.</td></tr>
+              <tr><td><strong>Phase 2</strong><br><small>Actuation &amp; Monitoring</small></td><td>Mount 12V worm-gear motor (rubber-isolated), IRLZ44N 20 kHz PWM, DHT22, stainless-thread grid, DFPlayer Mini, SW4 NC travel limit, and K1 relay + SW1 E-stop.</td></tr>
+              <tr><td><strong>Phase 3</strong><br><small>Supervision Loop</small></td><td>Program ESP32 state machine: time-limited rocking, escalating buzzer/LED + Wi-Fi/BLE alerts, mandatory adult acknowledgement, and DS3231 + MicroSD CSV logs.</td></tr>
+              <tr><td><strong>Phase 4</strong><br><small>Dummy Verification</small></td><td>Validate noise (&lt;40 dB), power (&lt;25 W), backup (4–6 h), fault stop time, and overnight false alarms using weighted dummy &amp; test instruments only.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Metric / Constraint</th><th>Measurement &amp; Test Method (Dummy Rig Only)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Rocking angle &amp; frequency</td><td>Phone video tracking or IMU logger; confirm hardware stops engage within limit</td></tr>
+              <tr><td>Motor noise (&lt; 40 dB)</td><td>Sound level meter app at 1 m distance during weighted-dummy rocking</td></tr>
+              <tr><td>Temp (±0.5 °C) &amp; Wetness delay</td><td>Reference thermometer/hygrometer + controlled saline drop test with stopwatch</td></tr>
+              <tr><td>Fail-safe &amp; E-stop response</td><td>Cut 12V SMPS, drop Wi-Fi, trip SW4 travel limit, press E-stop; log stop time</td></tr>
+              <tr><td>Power (&lt; 25 W) &amp; Backup (4–6 h)</td><td>Inline DC wattmeter + timed 3S 18650 discharge test with cyclic rocking</td></tr>
+              <tr><td>Total Weight (&lt; 15 kg)</td><td>Digital platform scale check of complete assembled cradle + battery pack</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px;">Decision Notes (PDF Page 7 — Editable &amp; Saved Locally)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Decision Field</th>
+              <th>Planned Entry (Click to Edit)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chosen option</strong></td>
+              <td><input class="note-input" id="dnOption" type="text" /></td>
+            </tr>
+            <tr>
+              <td><strong>Agreed by</strong></td>
+              <td><input class="note-input" id="dnAgreed" type="text" /></td>
+            </tr>
+            <tr>
+              <td><strong>Target values to confirm</strong></td>
+              <td><input class="note-input" id="dnTargets" type="text" /></td>
+            </tr>
+            <tr>
+              <td><strong>Next steps / owner</strong></td>
+              <td><input class="note-input" id="dnNext" type="text" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm no-print" onclick="saveDecisionNotes()">Save Notes</button>
+        <button class="btn btn-sm no-print" onclick="resetDecisionNotes()">Reset to Default Plan</button>
+        <span id="dnSavedMsg" style="font-size:12.5px;color:var(--teal);font-weight:600;"></span>
+      </div>
+    </section>
+
+    <!-- MARKITDOWN SOURCE TRACEABILITY -->
+    <section class="card" id="markitdown-source">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">9. MarkItDown Data Provenance</div>
+          <h2>MarkItDown Conversion Traceability</h2>
+        </div>
+        <span class="pill pill-indigo">Converted via markitdown:convert_to_markdown</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-muted);">
+        All tabular spreadsheet data was converted into Markdown using the <code>markitdown</code> MCP tool (<code>source_data.csv</code> → Markdown tables) and compiled into <code>smart_cradle_design.md</code> alongside all 7 pages of the Engineering Exploration PDF.
+      </p>
+      <details>
+        <summary>Inspect MarkItDown Summary &amp; File Artifacts in Workspace</summary>
+        <pre class="md-preview" id="mdRawPreview"></pre>
+      </details>
+    </section>
+
+  </main>
+
+  <script>
+    // ===================== 1. 28 Q&A DATA =====================
+    const qaData = [
+      { n: 1, q: "What are the exact core tasks of the smart cradle ?", a: "Soothe baby, monitor baby, control cradle, and ensure safety affordably", o: true, c: false, f: false },
+      { n: 2, q: "What specific soothing actions must the cradle perform ?", a: "Automatic rocking and lullaby player", o: false, c: false, f: true },
+      { n: 3, q: "Will this cradle work without any person rocking it manually ?", a: "Yes", o: false, c: false, f: true },
+      { n: 4, q: "Which actions must happen automatically and which actions must be operated manually?", a: "Rocking, sensing, and alerts are automatic; placing the baby and washing cotton bedding are manual", o: false, c: false, f: true },
+      { n: 5, q: "What sub-functions are needed to support those tasks?", a: "Sensing, communication, control, and data management", o: false, c: false, f: true },
+      { n: 6, q: "How does the cradle rock the baby automatically at low cost?", a: "Geared DC motor with mild-steel/plywood crank-rocker linkage", o: false, c: false, f: true },
+      { n: 7, q: "How does the cradle soothe the baby without disturbing sleep?", a: "Low-noise geared/BLDC motor and budget DFPlayer Mini MP3 lullaby module", o: true, c: false, f: false },
+      { n: 8, q: "How smooth should the rocking motion be for the infant?", a: "Gentle motion via low-cost PWM speed control", o: true, c: false, f: false },
+      { n: 9, q: "How can the cradle detect diaper wetness or sweating affordably?", a: "Low-cost DHT11/DHT22 moisture sensor and copper-tape/stainless-thread wetness grid", o: false, c: false, f: true },
+      { n: 10, q: "How does the caregiver know immediately when wetness is detected ?", a: "Instant alert via piezo buzzer, LED, and mobile notification", o: false, c: false, f: true },
+      { n: 11, q: "Can this cradle fit easily inside a standard bedroom or nursery?", a: "Compact design using standard plywood/CRCA steel sections", o: false, c: true, f: false },
+      { n: 12, q: "Can parents operate the cradle from another room?", a: "Smartphone control and remote communication via ESP32 Wi-Fi/BLE", o: false, c: false, f: true },
+      { n: 13, q: "How does the caregiver start, stop, or adjust the cradle angle?", a: "Rocking ON/OFF push button/app and manual pin-lock or lead-screw repositioning", o: false, c: false, f: true },
+      { n: 14, q: "What materials should be used for the cradle frame and basket?", a: "Budget-friendly powder-coated CRCA mild steel frame, marine plywood base, and breathable cotton fabric", o: false, c: true, f: false },
+      { n: 15, q: "What is the target total material & manufacturing budget?", a: "Under ₹4,500 ($55) using off-the-shelf components", o: false, c: true, f: false },
+      { n: 16, q: "How long should the cradle run on backup battery during a power cut?", a: "4–6 hours using rechargeable 18650 Li-ion pack", o: false, c: true, f: false },
+      { n: 17, q: "How much electrical power does the cradle consume?", a: "Less than 25 W (12V DC low-voltage supply)", o: false, c: true, f: false },
+      { n: 18, q: "How does the cradle avoid hitting nearby walls, pets, or people?", a: "Budget HC-SR04 ultrasonic sensor and mechanical limit switches", o: false, c: false, f: true },
+      { n: 19, q: "How is the baby protected from electrical hazards?", a: "Electrical safety (12V DC adapter, glass fuse, PVC-insulated wiring, ABS enclosure)", o: true, c: false, f: false },
+      { n: 20, q: "How stable must the cradle frame be while rocking?", a: "Mechanical stability (wide CRCA mild-steel A-frame with PVC anti-slip caps)", o: true, c: false, f: false },
+      { n: 21, q: "What if there is need of emergency halt?", a: "Emergency motor stop via relay cutoff and tactile E-stop switch", o: false, c: false, f: true },
+      { n: 22, q: "Is the cradle easy for parents to use and control ?", a: "Simple smartphone app and tactile push-button controls", o: true, c: false, f: false },
+      { n: 23, q: "How easy is it to carry or move the cradle between rooms?", a: "Compact, foldable/knock-down lightweight frame", o: true, c: false, f: false },
+      { n: 24, q: "How heavy can the cradle be?", a: "Under 15 kg", o: false, c: true, f: false },
+      { n: 25, q: "Is the cradle easy to clean and repair?", a: "Modular design with washable cotton mattress cover and standard fasteners", o: true, c: false, f: false },
+      { n: 26, q: "How quiet must the motor be during operation?", a: "Under 40 dB", o: false, c: true, f: false },
+      { n: 27, q: "How does the cradle log baby sleep and wetness records?", a: "Sensor data collection and event history on ESP32 flash / MicroSD", o: false, c: false, f: true },
+      { n: 28, q: "What happens to recorded data if Wi-Fi disconnects?", a: "Offline data storage in onboard SPI flash / MicroSD module", o: false, c: false, f: true }
+    ];
+
+    let qaFilter = "all";
+    function renderQA() {
+      const q = document.getElementById("qaSearch").value.trim().toLowerCase();
+      const rows = qaData.filter(item => {
+        if (qaFilter === "objective" && !item.o) return false;
+        if (qaFilter === "constraint" && !item.c) return false;
+        if (qaFilter === "function" && !item.f) return false;
+        if (q && !item.q.toLowerCase().includes(q) && !item.a.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("qaCountBadge").textContent = `Showing ${rows.length} of ${qaData.length}`;
+      const badge = (yes, cls) => yes ? `<span class="pill ${cls}">Yes</span>` : `<span style="color:#cbd5e1;">—</span>`;
+      document.getElementById("qaBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.n}</strong></td>
+          <td>${r.q}</td>
+          <td>${r.a}</td>
+          <td class="center">${badge(r.o, "pill-indigo")}</td>
+          <td class="center">${badge(r.c, "pill-amber")}</td>
+          <td class="center">${badge(r.f, "pill-teal")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="center" style="padding:20px;color:#64748b;">No matching questions found.</td></tr>`;
+    }
+    document.getElementById("qaSearch").addEventListener("input", renderQA);
+    document.getElementById("qaFilters").addEventListener("click", (e) => {
+      if (!e.target.matches(".tab-btn")) return;
+      document.querySelectorAll("#qaFilters .tab-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      qaFilter = e.target.dataset.filter;
+      renderQA();
+    });
+    renderQA();
+
+    // ===================== 2. MORPHOLOGICAL CHART =====================
+    const morphRows = [
+      { group: "1. Soothe Baby", items: [
+        { sr: "i", sub: "Automatic Rocking", m: ["Mild-steel (MS) crank-rocker + nylon bushings", "Plywood/MS rocker arm + 608ZZ skate bearings", "Belt-driven wooden pendulum swing", "PVC-pipe linkage + rubber grommets"], c4: 1 },
+        { sr: "ii", sub: "Low-Noise Motor", m: ["12V DC Johnson geared motor + rubber mount", "12V worm-gear DC motor (quiet, high torque)", "NEMA 17 stepper + A4988/TMC2208 driver", "Repurposed wiper/printer DC gear motor"], c4: 1 },
+        { sr: "iii", sub: "Lullaby Player", m: ["Passive piezo buzzer melody circuit", "DFPlayer Mini MP3 + 3W 4Ω speaker", "PAM8403 mini amp + phone aux input", "ISD1820 voice/lullaby playback module"], c4: 1 }
+      ]},
+      { group: "2. Monitor Baby", items: [
+        { sr: "i", sub: "Moisture Detection", m: ["DHT11 digital humidity sensor", "DHT22 / AM2302 humidity sensor", "YL-69 resistive moisture probe", "Capacitive soil/pad moisture sensor"], c4: 1 },
+        { sr: "ii", sub: "Wetness Detection", m: ["Adhesive copper-foil tape grid on PVC sheet", "Conductive stainless-steel thread stitched in cotton", "DIY aluminum-foil + cotton cloth pad", "Rain/water-drop PCB sensor module"], c4: 1 },
+        { sr: "iii", sub: "Instant Alert", m: ["5V active piezo buzzer", "5V piezo buzzer + 5mm RGB LED", "Buzzer + ESP32 mobile push alert", "Vibration coin motor + LED indicator"], c4: 2 }
+      ]},
+      { group: "3. Control Cradle", items: [
+        { sr: "i", sub: "Smartphone Control", m: ["HC-05 Bluetooth SPP module + free app", "ESP32 built-in Wi-Fi + BLE mobile app", "ESP8266 NodeMCU local web page UI", "433 MHz RF 4-channel keyfob remote"], c4: 1 },
+        { sr: "ii", sub: "Rocking ON/OFF", m: ["SPST rocker switch", "Tactile push button + app toggle", "TTP223 capacitive touch module", "3-position toggle switch (Off/Low/Med)"], c4: 1 },
+        { sr: "iii", sub: "Cradle Repositioning", m: ["Manual wooden/MS notched tilt bar", "M8 threaded steel rod + hand crank knob", "High-torque MG996R metal-gear servo", "12V mini lead-screw geared motor"], c4: 1 }
+      ]},
+      { group: "4. Ensure Safety", items: [
+        { sr: "i", sub: "Collision Safety", m: ["Mechanical micro-limit bumper switches", "HC-SR04 ultrasonic distance sensor", "IR obstacle avoidance sensor module", "Foam-padded MDF bumper guard"], c4: 1 },
+        { sr: "ii", sub: "Electrical Safety", m: ["12V 2A SMPS adapter + inline glass fuse", "12V SMPS + LM2596 buck + polyfuse + ABS box", "3S 18650 Li-ion pack + BMS protection board", "12V wall adapter + heat-shrink PVC sleeving"], c4: 1 },
+        { sr: "iii", sub: "Mechanical Stability", m: ["Seasoned pinewood A-frame + rubber feet", "Powder-coated CRCA mild-steel tube A-frame", "12mm commercial plywood + MS corner brackets", "Heavy-duty UPVC Schedule-40 pipe frame"], c4: 1 },
+        { sr: "iv", sub: "Gentle Motion", m: ["NE555 PWM DC motor speed regulator", "L298N / IRF540N MOSFET soft-start PWM", "ESP32 smooth ramp-up PWM control", "Mechanical counterweight + fixed crank throw"], c4: 2 },
+        { sr: "v", sub: "Emergency Motor Stop", m: ["NC latching mushroom/push cutoff switch", "5V 1-channel relay cutoff + E-stop button", "ACS712 current sensor + relay trip", "Resettable PTC fuse + power toggle"], c4: 1 }
+      ]},
+      { group: "5. Communication", items: [
+        { sr: "i", sub: "Remote Communication", m: ["HC-05 Bluetooth (short-range indoor)", "ESP32 dual-mode Wi-Fi + BLE", "ESP8266 Wi-Fi module", "NRF24L01 2.4 GHz RF transceiver"], c4: 1 },
+        { sr: "ii", sub: "Notification", m: ["Local buzzer + LED status alert", "Free Blynk / Telegram Wi-Fi push alert", "Bluetooth serial app pop-up alert", "Local Wi-Fi web-page alarm banner"], c4: 1 }
+      ]},
+      { group: "6. Data Management", items: [
+        { sr: "i", sub: "Sensor Data Collection", m: ["Arduino Nano / ESP32 ADC polling", "ESP32 periodic polling + DS3231 RTC", "Interrupt-triggered event sampling", "Manual on-demand app sensor read"], c4: 1 },
+        { sr: "ii", sub: "Offline Data Storage", m: ["AT24C32 I2C EEPROM module", "ESP32 SPIFFS flash + MicroSD card module", "Internal MCU EEPROM (1 KB)", "RAM circular buffer (volatile)"], c4: 1 },
+        { sr: "iii", sub: "Event History", m: ["CSV log file saved on MicroSD card", "Timestamped CSV/JSON log synced to phone", "Last-20-events ring log in EEPROM", "Free Google Sheets / Telegram log"], c4: 1 }
+      ]}
+    ];
+
+    document.getElementById("morphBody").innerHTML = morphRows.map(g => {
+      const head = `<tr class="group-row"><td colspan="6">${g.group}</td></tr>`;
+      const items = g.items.map(it => `
+        <tr>
+          <td class="center"><strong>${it.sr}</strong></td>
+          <td><strong>${it.sub}</strong></td>
+          ${it.m.map((txt, idx) => `<td class="${idx === it.c4 ? 'highlight-col' : ''}">${txt}${idx === it.c4 ? ' <span class="pill pill-teal" style="font-size:10.5px;padding:1px 6px;">C4</span>' : ''}</td>`).join("")}
+        </tr>
+      `).join("");
+      return head + items;
+    }).join("");
+
+    // ===================== 3. CONCEPT GENERATION & PUGH =====================
+    const conceptGenData = [
+      [1, "Automatic Rocking", "Belt-driven wooden pendulum", "PVC-pipe linkage + grommets", "MS crank-rocker + bushings", "Plywood/MS rocker + 608ZZ bearings", "Plywood/MS rocker + 608ZZ bearings"],
+      [2, "Low-Noise Motor", "12V Johnson DC geared motor", "Repurposed wiper DC motor", "NEMA 17 + TMC2208 silent driver", "12V worm-gear DC motor + rubber mount", "12V worm-gear DC motor + rubber mount"],
+      [3, "Lullaby Player", "PAM8403 amp + phone aux", "Passive piezo buzzer melody", "ISD1820 voice playback module", "DFPlayer Mini MP3 + 3W 4Ω speaker", "DFPlayer Mini MP3 + 3W 4Ω speaker"],
+      [4, "Moisture Detection", "DHT11 digital sensor", "YL-69 resistive probe", "Capacitive moisture sensor", "DHT22 / AM2302 humidity sensor", "DHT11 digital sensor"],
+      [5, "Wetness Detection", "DIY aluminum-foil cotton pad", "Rain/water-drop PCB sensor", "Adhesive copper-foil tape grid", "Conductive stainless thread in cotton", "Adhesive copper-foil tape grid"],
+      [6, "Instant Alert", "5V piezo buzzer + RGB LED", "5V active piezo buzzer", "Vibration motor + LED", "Buzzer + ESP32 mobile push alert", "Buzzer + ESP32 mobile push alert"],
+      [7, "Smartphone Control", "HC-05 Bluetooth + free app", "433 MHz RF keyfob remote", "ESP8266 local web page UI", "ESP32 Wi-Fi + BLE mobile app", "ESP8266 local web page UI"],
+      [8, "Rocking ON/OFF", "Tactile push button + app", "SPST rocker switch", "TTP223 capacitive touch", "Tactile push button + app toggle", "Tactile push button + app toggle"],
+      [9, "Cradle Repositioning", "Manual wooden notched bar", "Manual wooden notched bar", "MG996R metal-gear servo", "M8 threaded steel rod + hand knob", "Manual wooden notched bar"],
+      [10, "Collision Safety", "IR obstacle sensor module", "Micro-limit bumper switches", "HC-SR04 ultrasonic sensor", "HC-SR04 ultrasonic + bumper switch", "HC-SR04 ultrasonic sensor"],
+      [11, "Electrical Safety", "12V SMPS + inline glass fuse", "12V adapter + PVC sleeving", "3S 18650 Li-ion + BMS board", "12V SMPS + buck + polyfuse + ABS box", "12V SMPS + buck + polyfuse + ABS box"],
+      [12, "Mechanical Stability", "Seasoned pinewood A-frame", "Heavy-duty UPVC pipe frame", "12mm plywood + MS brackets", "Powder-coated CRCA MS tube A-frame", "12mm plywood + MS brackets"],
+      [13, "Gentle Motion", "NE555 PWM speed regulator", "Fixed crank throw + counterweight", "L298N soft-start PWM", "ESP32 smooth ramp-up PWM control", "ESP32 smooth ramp-up PWM control"],
+      [14, "Emergency Motor Stop", "NC push cutoff switch", "Resettable PTC fuse + toggle", "ACS712 current sensor + relay", "5V relay cutoff + tactile E-stop", "5V relay cutoff + tactile E-stop"],
+      [15, "Remote Communication", "HC-05 Bluetooth module", "NRF24L01 2.4 GHz RF", "ESP8266 Wi-Fi module", "ESP32 dual-mode Wi-Fi + BLE", "ESP8266 Wi-Fi module"],
+      [16, "Notification", "Bluetooth app pop-up alert", "Local buzzer + LED alert", "Local Wi-Fi web banner", "Free Blynk / Telegram push alert", "Free Blynk / Telegram push alert"],
+      [17, "Sensor Data Collection", "Arduino Nano ADC polling", "Manual app sensor read", "Interrupt-triggered sampling", "ESP32 periodic polling + DS3231 RTC", "ESP32 periodic polling"],
+      [18, "Offline Data Storage", "Internal MCU EEPROM (1 KB)", "RAM circular buffer", "AT24C32 I2C EEPROM module", "ESP32 SPIFFS + MicroSD card module", "ESP32 SPIFFS flash"],
+      [19, "Event History", "Last-20-events EEPROM log", "No persistent history", "CSV log on MicroSD card", "Timestamped CSV synced to phone", "Free Google Sheets / Telegram log"]
+    ];
+    document.getElementById("conceptGenBody").innerHTML = conceptGenData.map(r => `
+      <tr>
+        <td class="center"><strong>${r[0]}</strong></td>
+        <td><strong>${r[1]}</strong></td>
+        <td>${r[2]}</td>
+        <td>${r[3]}</td>
+        <td>${r[4]}</td>
+        <td class="highlight-col"><strong>${r[5]}</strong></td>
+        <td>${r[6]}</td>
+      </tr>
+    `).join("");
+
+    const pughCriteria = [
+      { n: 1, name: "Low material & BOM cost (Budget-friendliness)", w: 9, s: ["+", "0", "-", "+", "++"] },
+      { n: 2, name: "Local material availability & easy fabrication", w: 8, s: ["+", "0", "0", "++", "+"] },
+      { n: 3, name: "Infant safety (Collision, Electrical, E-stop)", w: 9, s: ["+", "0", "+", "++", "+"] },
+      { n: 4, name: "Low acoustic noise (< 40 dB rocking)", w: 7, s: ["0", "0", "+", "++", "+"] },
+      { n: 5, name: "Mechanical stability & durability", w: 7, s: ["+", "0", "+", "++", "+"] },
+      { n: 6, name: "Wetness & moisture detection reliability", w: 7, s: ["0", "0", "+", "++", "+"] },
+      { n: 7, name: "Ease of maintenance & washable bedding", w: 6, s: ["+", "0", "0", "+", "+"] },
+      { n: 8, name: "Remote connectivity & offline logging", w: 6, s: ["+", "0", "+", "++", "+"] },
+      { n: 9, name: "Battery backup life & low power (< 25 W)", w: 5, s: ["0", "0", "-", "+", "+"] }
+    ];
+
+    const symVal = (sym) => sym === "++" ? 2 : sym === "+" ? 1 : sym === "-" ? -1 : 0;
+    let pughMode = "weighted";
+    function setPughMode(mode) {
+      pughMode = mode;
+      document.getElementById("btnPughWeighted").classList.toggle("active", mode === "weighted");
+      document.getElementById("btnPughUnweighted").classList.toggle("active", mode === "unweighted");
+      renderPugh();
+    }
+
+    function renderPugh() {
+      const pos = [0, 0, 0, 0, 0];
+      const neg = [0, 0, 0, 0, 0];
+      const rowsHtml = pughCriteria.map(c => {
+        const mult = pughMode === "weighted" ? c.w : 1;
+        const cells = c.s.map((sym, i) => {
+          const v = symVal(sym) * mult;
+          if (v > 0) pos[i] += v;
+          if (v < 0) neg[i] += v;
+          const badgeCls = sym === "++" ? "pill-teal" : sym === "+" ? "pill-indigo" : sym === "-" ? "pill-rose" : "pill-slate";
+          const valStr = v === 0 ? "0" : (v > 0 ? `+${v}` : `${v}`);
+          return `<td class="center ${i === 3 ? 'highlight-col' : ''}"><span class="pill ${badgeCls}">${sym}</span> <small style="color:#64748b;">(${valStr})</small></td>`;
+        }).join("");
+        return `<tr><td class="center"><strong>${c.n}</strong></td><td>${c.name}</td><td class="center"><strong>${c.w}</strong></td>${cells}</tr>`;
+      }).join("");
+
+      const net = pos.map((p, i) => p + neg[i]);
+      const totalsHtml = `
+        <tr style="background:#f8fafc;font-weight:700;">
+          <td></td><td>Total positive score</td><td class="center">64 W</td>
+          ${pos.map((v, i) => `<td class="center ${i === 3 ? 'highlight-col' : ''}">+${v}</td>`).join("")}
+        </tr>
+        <tr style="background:#f8fafc;font-weight:700;">
+          <td></td><td>Total negative score</td><td class="center">—</td>
+          ${neg.map((v, i) => `<td class="center ${i === 3 ? 'highlight-col' : ''}">${v}</td>`).join("")}
+        </tr>
+        <tr style="background:#ecfeff;font-weight:800;font-size:14px;">
+          <td></td><td>Total score (Net)</td><td class="center">Rank</td>
+          ${net.map((v, i) => `<td class="center ${i === 3 ? 'highlight-col' : ''}" style="color:${i === 3 ? '#0f766e' : 'inherit'};">${v > 0 ? '+' + v : v}${i === 3 ? ' ★ (#1)' : i === 4 ? ' (#2)' : ''}</td>`).join("")}
+        </tr>
+      `;
+      document.getElementById("pughBody").innerHTML = rowsHtml + totalsHtml;
+
+      const names = [
+        "Concept 1 (Wood + BLE)",
+        "Concept 2 (UPVC Datum)",
+        "Concept 3 (Stepper Mid)",
+        "Concept 4 (MS + ESP32) ★",
+        "Concept 5 (Plywood + Wi-Fi)"
+      ];
+      const maxVal = Math.max(...net, 1);
+      document.getElementById("pughBars").innerHTML = net.map((v, i) => `
+        <div class="pugh-row">
+          <strong style="color:${i === 3 ? '#0f766e' : '#334155'};">${names[i]}</strong>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.max(0, (v / maxVal) * 100)}%;background:${i === 3 ? 'linear-gradient(90deg,#0f766e,#14b8a6)' : '#94a3b8'};"></div>
+          </div>
+          <strong style="text-align:right;font-family:var(--mono);">${v > 0 ? '+' + v : v}</strong>
+        </div>
+      `).join("");
+    }
+    renderPugh();
+
+    // ===================== 4. BILL OF MATERIALS (1x1x1 FT COMPLETE BUILD) =====================
+    const bomItems = [
+      [1, "Frame & Mechanical Stability", "12×12×1.0 mm CRCA Mild-Steel A-Frame", "Powder-coated knock-down tubes, gussets & PVC caps", 1, 520],
+      [2, "Cradle Basket & Bedding", "4 mm Clear Acrylic (PMMA) + Cotton Pad", "Laser-cut ventilated panel basket & 0° firm liner", 1, 480],
+      [3, "Automatic Rocking Drive", "12V 30 RPM Worm-Gear Motor + 608ZZ", "Low-noise drive (<40 dB), crank-rocker & PMMA guard", 1, 380],
+      [4, "Lullaby Player", "DFPlayer Mini MP3 Module + 3W 4Ω Speaker", "MicroSD audio playback, 1 kΩ hum suppression", 1, 220],
+      [5, "Moisture & Wetness Sensing", "DHT22 Sensor + Stainless Conductive Thread", "Stitched under-sheet grid + exterior RH/T pocket", 1, 260],
+      [6, "Controller & Communication", "ESP32 DevKit V1 (Wi-Fi + BLE)", "Dual-core MCU, 22 conflict-free GPIOs verified", 1, 420],
+      [7, "Safety Cutoff & Travel Limit", "5V Relay K1 + SW1 NC E-Stop + SW4 Limit", "Hardware-series +12V cutoff (HC-SR04 removed)", 1, 160],
+      [8, "Data Storage & RTC", "MicroSD Card Module + DS3231 RTC", "Offline CSV event history logging (SD + SPIFFS)", 1, 190],
+      [9, "Power & Backup Supply", "12V 2A SMPS + LM2596 Buck + 3S 18650 Pack", "Includes BMS, holder & cutaway ABS/acrylic box", 1, 680],
+      [10, "Repositioning & Fasteners", "M6 0° Flat Lock Rod, Knob, Bolts & Wiring", "Standard stainless fasteners, piezo buzzer & LED", 1, 240],
+      [11, "Discrete Circuit Protection Pack", "IRLZ44N, 3× 1N5822, 2× 2N2222, Fuses, Caps", "SMBJ15A TVS, BAT54S ESD, 1.5A PPTC, 1000/470 µF", 1, 180]
+    ];
+    let bomTotal = 0;
+    let bomQtyTotal = 0;
+    const bomRows = bomItems.map(it => {
+      const line = it[4] * it[5];
+      bomTotal += line;
+      bomQtyTotal += it[4];
+      return `<tr>
+        <td class="center"><strong>${it[0]}</strong></td>
+        <td><strong>${it[1]}</strong></td>
+        <td>${it[2]}</td>
+        <td>${it[3]}</td>
+        <td class="center">${it[4]}</td>
+        <td class="num">₹${it[5].toLocaleString("en-IN")}</td>
+        <td class="num"><strong>₹${line.toLocaleString("en-IN")}</strong></td>
+      </tr>`;
+    }).join("");
+    document.getElementById("bomBody").innerHTML = bomRows + `
+      <tr style="background:#f0fdfa;font-weight:800;font-size:14px;">
+        <td colspan="4">Total Estimated Material Cost (Budget Target ≤ ₹4,500 / $55)</td>
+        <td class="center">${bomQtyTotal}</td>
+        <td class="num">—</td>
+        <td class="num" style="color:#0f766e;">₹${bomTotal.toLocaleString("en-IN")}</td>
+      </tr>
+    `;
+
+    // ===================== 5. PDF OPTIONS 1-5 =====================
+    const pdfOptions = [
+      {
+        id: 1,
+        title: "1. Controlled-Rocking Cradle",
+        focus: "Focus: the rocking mechanism itself",
+        ps: "Design an automatic gentle-rocking cradle with adjustable, limited motion that enables parents and caregivers to soothe an infant with controlled, repeatable rocking under home nursery conditions (indoor, quiet, night use), with key metrics of rocking frequency and amplitude accuracy, noise level and stop response time, within constraints of safe-sleep requirements (flat, stable sleep surface), low-voltage electrical safety, pinch-point protection and a caregiver stop/override that always works.",
+        breakdown: [
+          ["Product / system", "Cradle with motor or actuator, motion controller, speed and amplitude settings, stop button"],
+          ["Target user", "Parents and caregivers of newborn infants"],
+          ["Action / goal", "Provide gentle, controlled rocking that the caregiver can set, limit and stop instantly"],
+          ["Environment", "Home nursery or bedroom, indoors, night use (quiet, low light), normal room temperature, adult nearby"],
+          ["Key metrics", "Rocking frequency range and accuracy, maximum amplitude (angle) limit, noise at 1 m, time to stop after command, battery life or power use"],
+          ["Constraints", "Flat sleep surface, tip-over stability, low voltage only, enclosed moving parts, quiet motor, low cost"]
+        ],
+        adv: "Simplest to build and test. Metrics are easy to measure (frequency, angle, noise). Lowest software risk.",
+        draw: "Covers only part of the need: no alerts, so it does not address \"alert caregivers\" yet. Needs an alert add-on to fully match the need statement.",
+        test: "Phone video or IMU sensor for rocking angle and frequency; sound level meter app for noise; stopwatch or logged timestamps for stop time.",
+        safety: "Motion must stay gentle and limited by hardware stops, not only by software. Power loss or a fault should leave the cradle still and stable."
+      },
+      {
+        id: 2,
+        title: "2. Cry-Responsive Rocking with Caregiver Alert",
+        focus: "Balanced scope: rocking + alert + supervision",
+        ps: "Design a cry-responsive cradle that enables parents and caregivers to receive a timely alert when an infant cries persistently, while gentle, time-limited rocking starts automatically, under home nursery conditions (indoor, night use, noisy household sounds), with key metrics of cry-detection accuracy, false-alarm rate, alert delay and rocking time limit, within constraints of safe-sleep requirements, local audio processing for privacy, and keeping an adult in the loop at all times.",
+        breakdown: [
+          ["Product / system", "Cradle with microphone, cry-detection algorithm, limited-time rocking and a caregiver alert (phone or buzzer)"],
+          ["Target user", "Parents and caregivers, including at night"],
+          ["Action / goal", "Detect crying, start gentle rocking for a limited time, and alert the caregiver if crying continues"],
+          ["Environment", "Home nursery or bedroom, indoors, night use (quiet, low light), normal room temperature, adult nearby, with background noise from TV, fans, talking"],
+          ["Key metrics", "Cry-detection accuracy (true positive rate), false alarms per night, alert delay (seconds), rocking auto-stop time, battery life"],
+          ["Constraints", "Privacy (audio processed on the device, nothing stored), noise rejection, flat stable surface, low voltage, alert must reach an adult"]
+        ],
+        adv: "Matches all parts of the need: controlled rocking, alert, and supervision. Uses a clear, testable detection task. Good mix of mechanical and electronic design.",
+        draw: "Cry detection needs test audio and tuning. False alarms or missed cries must be measured honestly. Medium build time.",
+        test: "Play recorded infant cries and household sounds at set volumes; count detections and false alarms; log timestamps to get alert delay.",
+        safety: "Rocking is a convenience feature, not a substitute for a caregiver. Rocking stops after a set time and the alert continues until an adult acknowledges it."
+      },
+      {
+        id: 3,
+        title: "3. Sleep-Space Condition Monitoring Cradle",
+        focus: "Focus: environment and wetness alerts",
+        ps: "Design a sleep-space monitoring cradle that enables parents and caregivers to be alerted when temperature, humidity or wetness leave comfortable limits while keeping the sleep area clear and safe, under home nursery conditions (indoor, night use), with key metrics of sensor accuracy, alert delay and false alerts per night, within constraints of no loose items or cords in the sleep area, non-toxic materials, and clear wording that the device is not a medical monitor.",
+        breakdown: [
+          ["Product / system", "Cradle with temperature, humidity and wetness sensors, microcontroller, alert output"],
+          ["Target user", "Parents and caregivers"],
+          ["Action / goal", "Notify caregivers when the sleeping conditions change in a way that needs attention"],
+          ["Environment", "Home nursery or bedroom, indoors, night use (quiet, low light), normal room temperature, adult nearby"],
+          ["Key metrics", "Temperature accuracy (for example +/- 0.5 C), humidity accuracy, wetness detection time, alert delay, false alerts per night, battery life"],
+          ["Constraints", "Sensors outside the sleep surface or fully covered, no cords reachable, non-toxic and washable materials, low voltage, low cost"]
+        ],
+        adv: "Easy to test with simple instruments. Low risk and low cost. Clear, measurable alerts.",
+        draw: "No rocking, so it covers only part of the need unless combined with Option 1. Wetness sensing next to the infant needs careful, safe design.",
+        test: "Compare sensor readings with a reference thermometer and hygrometer; time alert delay with a stopwatch; test false alerts over a full night.",
+        safety: "Keep sensors and wiring away from the infant. State clearly that alerts are for comfort and attention, not for diagnosing any condition."
+      },
+      {
+        id: 4,
+        title: "4. Wake-Up and Activity Alert Cradle",
+        focus: "Focus: knowing when the infant needs attention",
+        ps: "Design a wake-up and activity alert cradle that enables parents and caregivers to be notified when an infant wakes or becomes restless without placing devices on the infant, under home nursery conditions (indoor, night use), with key metrics of wake-detection rate, alert delay and false alerts per night, within constraints of a flat firm sleep surface, no wearables or loose items, and clear wording that the device does not replace adult supervision and is not a breathing or health monitor.",
+        breakdown: [
+          ["Product / system", "Cradle with a vibration, load or motion sensor under the mattress and an alert unit"],
+          ["Target user", "Parents and caregivers"],
+          ["Action / goal", "Detect waking or restless movement and alert the caregiver"],
+          ["Environment", "Home nursery or bedroom, indoors, night use (quiet, low light), normal room temperature, adult nearby"],
+          ["Key metrics", "Wake-detection rate, alert delay, false alerts per night, sensitivity range, battery life"],
+          ["Constraints", "Non-contact sensing only, flat firm surface, no added soft items, low voltage, must not be marketed as a medical device"]
+        ],
+        adv: "Sensing is hidden under the mattress, so nothing is added to the sleep area. Useful and testable. Good signal-processing content.",
+        draw: "Hard to test with a real infant, so a doll or weighted test dummy with a motion rig may be needed. Risk of overclaiming what the sensor can detect.",
+        test: "Use a test dummy on a motion rig to simulate waking movements; log detections and false alerts; time alert delay.",
+        safety: "Never describe the sensor as detecting breathing or preventing any medical risk. Alerts tell an adult to check on the infant, nothing more."
+      },
+      {
+        id: 5,
+        title: "5. Integrated Smart Cradle with Supervision Loop",
+        focus: "Most complete, most ambitious (Aligned with Concept 4 Core-First Plan)",
+        ps: "Design an integrated smart cradle that enables parents and caregivers to soothe an infant with limited rocking and receive escalating alerts on crying, waking or changes in sleep-space conditions, under home nursery conditions (indoor, night use), with key metrics of alert delivery time, acknowledgement rate, false alarms per night and fail-safe stop time, within constraints of safe-sleep requirements, a fail-safe design (rocking stops on power or connection loss) and a rule that an adult must acknowledge alerts, so supervision is never replaced.",
+        breakdown: [
+          ["Product / system", "Cradle combining limited rocking, cry or wake detection, condition sensors, and an escalating alert with acknowledgement"],
+          ["Target user", "Parents and caregivers"],
+          ["Action / goal", "Soothe the infant, alert an adult about relevant changes, and keep an adult in the loop"],
+          ["Environment", "Home nursery or bedroom, indoors, night use (quiet, low light), normal room temperature, adult nearby"],
+          ["Key metrics", "Alert delivery time, acknowledgement rate, false alarms per night, fail-safe stop time, rocking amplitude limit, battery life"],
+          ["Constraints", "Safe-sleep rules, fail-safe behaviour on power or connection loss, privacy, low voltage, higher cost, longer build and test time"]
+        ],
+        adv: "Matches the full need statement, including \"does not replace adult supervision\". Strong systems-engineering story. Fail-safe and escalation design shows maturity.",
+        draw: "Most complex and most to test. Risk of running out of time. Needs a clear core version first and extras only if time allows.",
+        test: "Fault tests (cut power, drop connection) with stop time logged; alert timing from event to acknowledgement; full-night false alarm count.",
+        safety: "If anything fails, the cradle should become still and stable and the alert should still sound locally. Alerts repeat until an adult confirms."
+      }
+    ];
+
+    let activePdfTab = 5;
+    let pdfViewMode = "tabs";
+    function setPdfViewMode(mode) {
+      pdfViewMode = mode;
+      document.getElementById("btnModeTab").classList.toggle("active", mode === "tabs");
+      document.getElementById("btnModeAll").classList.toggle("active", mode === "all");
+      renderPdfOptions();
+    }
+    function renderOptionCard(opt) {
+      return `
+        <div class="option-card">
+          <h3>${opt.title}</h3>
+          <div class="option-focus">${opt.focus}</div>
+          <div class="callout" style="margin-top:0;">
+            <strong>Problem Statement:</strong> ${opt.ps}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:22%;">Breakdown Field</th><th>Specification</th></tr></thead>
+              <tbody>
+                ${opt.breakdown.map(b => `<tr><td><strong>${b[0]}</strong></td><td>${b[1]}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="grid-3" style="margin-top:12px;">
+            <div><strong>Advantages:</strong><br><span style="font-size:13.5px;color:#334155;">${opt.adv}</span></div>
+            <div><strong>Drawbacks:</strong><br><span style="font-size:13.5px;color:#334155;">${opt.draw}</span></div>
+            <div><strong>How to measure and test:</strong><br><span style="font-size:13.5px;color:#334155;">${opt.test}</span></div>
+          </div>
+          <div class="callout-amber callout" style="margin-top:12px;margin-bottom:0;">
+            <strong>Safety note:</strong> ${opt.safety}
+          </div>
+        </div>
+      `;
+    }
+    function renderPdfOptions() {
+      const tabsEl = document.getElementById("pdfOptionTabs");
+      if (pdfViewMode === "tabs") {
+        tabsEl.style.display = "inline-flex";
+        tabsEl.innerHTML = pdfOptions.map(o => `
+          <button class="tab-btn ${o.id === activePdfTab ? 'active' : ''}" onclick="activePdfTab=${o.id};renderPdfOptions();">
+            Option ${o.id}${o.id === 5 ? ' ★' : ''}
+          </button>
+        `).join("");
+        const current = pdfOptions.find(o => o.id === activePdfTab);
+        document.getElementById("pdfOptionContainer").innerHTML = renderOptionCard(current);
+      } else {
+        tabsEl.style.display = "none";
+        document.getElementById("pdfOptionContainer").innerHTML = pdfOptions.map(renderOptionCard).join("");
+      }
+    }
+    renderPdfOptions();
+
+    // ===================== 6. DUAL 3D CAD ENGINE (BLINN-PHONG) & ESP32 SIMULATOR =====================
+    const simState = {
+      stateName: "IDLE",
+      rockingRequested: false,
+      lullaby: false,
+      wetnessDetected: false,
+      envOutOfRange: false,
+      limitTripped: false,
+      estopTripped: false,
+      ackPending: false,
+      mainsPresent: true,
+      wifiOnline: true,
+      activeAlert: "NONE",
+      pwm: 0,
+      targetPwm: 115,
+      autoStopLeftSec: 600,
+      angle: 0,
+      phase: 0,
+      temp: 26.4,
+      rh: 54,
+      wetMv: 3200,
+      dummyKg: 3.2,
+      alarmPhase: false,
+      csvHistory: ["timestamp,event,state,temp_c,rh_pct,wet_mv,mains,estop,limit_sw,ack_pending,alert"]
+    };
+
+    const cadState = {
+      model: "cradle",
+      yaw: -0.62,
+      pitch: 0.36,
+      zoom: 1.28,
+      explode: 0,
+      autoOrbit: false,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      layers: {
+        frame: true, basket: true, drive: true, safety: true, elec: true, dims: true,
+        cover: true, mcu: true, pwr: true, drivepcb: true, io: true
+      }
+    };
+
+    function copyCodeBlock(elId, btn) {
+      const txt = document.getElementById(elId).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }).catch(() => {});
+    }
+
+    function downloadTextAs(elId, filename) {
+      const txt = document.getElementById(elId).textContent;
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function setCadModel(mode) {
+      cadState.model = mode;
+      document.getElementById("btnModelCradle").classList.toggle("active", mode === "cradle");
+      document.getElementById("btnModelCircuit").classList.toggle("active", mode === "circuit");
+      document.getElementById("cadLayersCradle").style.display = (mode === "cradle") ? "flex" : "none";
+      document.getElementById("cadLayersCircuit").style.display = (mode === "circuit") ? "flex" : "none";
+      document.getElementById("cadModelTitle").textContent = (mode === "cradle")
+        ? "3D CAD Assembly — Stationary 1×1×1 ft Cradle (≤ 304.8 mm)"
+        : "3D ESP32 PCB Electronics Module (112 × 84 × 36 mm)";
+      document.getElementById("cadHud").textContent = (mode === "cradle")
+        ? "Drag to Orbit • Scroll to Zoom • Stationary Base ≤ 1 ft³ | ±6° Stops | 0° Flat Sleep"
+        : "Drag to Orbit • Scroll to Zoom • Explode lifts Acrylic Cover & PCB Modules (112×84×36 mm)";
+      setCadCamera("iso");
+      renderCad3D();
+    }
+
+    function setCadDisplay(mode) {
+      document.getElementById("btnCad3d").classList.toggle("active", mode === "3d");
+      document.getElementById("btnCadOrtho").classList.toggle("active", mode === "ortho");
+      document.getElementById("btnCadBoth").classList.toggle("active", mode === "both");
+      document.getElementById("cad3dPanel").style.display = (mode === "ortho") ? "none" : "block";
+      document.getElementById("cadOrthoPanel").style.display = (mode === "3d") ? "none" : "block";
+      const topLay = document.getElementById("cadTopLayout");
+      topLay.style.gridTemplateColumns = (mode === "ortho") ? "1fr" : "";
+    }
+
+    function setCadCamera(preset) {
+      cadState.autoOrbit = false;
+      document.getElementById("btnAutoOrbit").classList.remove("active");
+      document.querySelectorAll(".cad-btn[data-cam]").forEach(b => b.classList.toggle("active", b.dataset.cam === preset));
+      const baseZ = cadState.model === "cradle" ? 1.28 : 3.7;
+      if (preset === "iso") { cadState.yaw = -0.62; cadState.pitch = 0.36; cadState.zoom = baseZ; }
+      else if (preset === "front") { cadState.yaw = 0; cadState.pitch = 0.05; cadState.zoom = baseZ * 1.08; }
+      else if (preset === "side") { cadState.yaw = Math.PI / 2; cadState.pitch = 0.05; cadState.zoom = baseZ * 1.12; }
+      else if (preset === "top") { cadState.yaw = 0; cadState.pitch = 1.48; cadState.zoom = baseZ * 1.05; }
+    }
+
+    function toggleAutoOrbit() {
+      cadState.autoOrbit = !cadState.autoOrbit;
+      document.getElementById("btnAutoOrbit").classList.toggle("active", cadState.autoOrbit);
+    }
+
+    function setExplode(val) {
+      cadState.explode = parseFloat(val) / 100;
+      document.getElementById("cadExplodeVal").textContent = `${val}%`;
+    }
+
+    function cadZoom(factor) {
+      const minZ = cadState.model === "cradle" ? 0.65 : 1.8;
+      const maxZ = cadState.model === "cradle" ? 2.6 : 7.5;
+      cadState.zoom = Math.max(minZ, Math.min(maxZ, cadState.zoom * factor));
+    }
+
+    function toggleCadLayer(name, on) {
+      cadState.layers[name] = on;
+    }
+
+    function rotX(p, a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+    }
+
+    function pivotIdxPt(pt, rockDeg) {
+      if (!rockDeg) return pt;
+      const r = rotX([pt[0], pt[1] - 278, pt[2]], rockDeg * Math.PI / 180);
+      return [r[0], r[1] + 278, r[2]];
+    }
+
+    function camIdxTransform(pt) {
+      const cy = Math.cos(cadState.yaw), sy = Math.sin(cadState.yaw);
+      const cp = Math.cos(cadState.pitch), sp = Math.sin(cadState.pitch);
+      const offY = cadState.model === "cradle" ? 136 : 16;
+      const x0 = pt[0], y0 = pt[1] - offY, z0 = pt[2];
+      const x1 = x0 * cy - z0 * sy;
+      const z1 = x0 * sy + z0 * cy;
+      const y2 = y0 * cp - z1 * sp;
+      const z2 = y0 * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function projectIdxCam(c, w, h) {
+      const focal = cadState.model === "cradle" ? 960 : 540;
+      const persp = focal / (focal - c[2] * 0.5);
+      return { x: w * 0.5 + c[0] * cadState.zoom * persp, y: h * 0.54 - c[1] * cadState.zoom * persp, z: c[2] };
+    }
+
+    function addPolyIdx(faces, pts, rgb, opt = {}) {
+      const { alpha = 1.0, specPow = 20, specInt = 0.25, bothSides = false, edge = null, rockDeg = 0, unlit = false } = opt;
+      const xPts = rockDeg ? pts.map(p => pivotIdxPt(p, rockDeg)) : pts;
+      faces.push({ pts: xPts, rgb, alpha, specPow, specInt, bothSides, edge, unlit });
+    }
+
+    function addSolidIdxBox(faces, cx, cy, cz, dx, dy, dz, rgb, opt = {}) {
+      const hx = dx / 2, hy = dy / 2, hz = dz / 2;
+      const v = [
+        [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],
+        [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+        [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],
+        [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]
+      ];
+      [[4,5,6,7],[1,0,3,2],[5,1,2,6],[0,4,7,3],[3,7,6,2],[0,1,5,4]].forEach(q => {
+        addPolyIdx(faces, q.map(i => v[i]), rgb, opt);
+      });
+    }
+
+    function addStrutIdx(faces, p1, p2, w, rgb, opt = {}) {
+      const vx = p2[0]-p1[0], vy = p2[1]-p1[1], vz = p2[2]-p1[2];
+      const len = Math.hypot(vx, vy, vz);
+      if (len < 1e-4) return;
+      const d = [vx/len, vy/len, vz/len];
+      const ref = Math.abs(d[0]) < 0.85 ? [1, 0, 0] : [0, 1, 0];
+      let u = [d[1]*ref[2]-d[2]*ref[1], d[2]*ref[0]-d[0]*ref[2], d[0]*ref[1]-d[1]*ref[0]];
+      const ul = Math.hypot(u[0], u[1], u[2]);
+      u = [u[0]/ul * w/2, u[1]/ul * w/2, u[2]/ul * w/2];
+      const v = [d[1]*u[2]-d[2]*u[1], d[2]*u[0]-d[0]*u[2], d[0]*u[1]-d[1]*u[0]];
+      const mk = (c) => [
+        [c[0]-u[0]-v[0], c[1]-u[1]-v[1], c[2]-u[2]-v[2]],
+        [c[0]+u[0]-v[0], c[1]+u[1]-v[1], c[2]+u[2]-v[2]],
+        [c[0]+u[0]+v[0], c[1]+u[1]+v[1], c[2]+u[2]+v[2]],
+        [c[0]-u[0]+v[0], c[1]-u[1]+v[1], c[2]-u[2]+v[2]]
+      ];
+      const a = mk(p1), b = mk(p2);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        addPolyIdx(faces, [a[i], a[j], b[j], b[i]], rgb, opt);
+      }
+      addPolyIdx(faces, [a[3], a[2], a[1], a[0]], rgb, opt);
+      addPolyIdx(faces, [b[0], b[1], b[2], b[3]], rgb, opt);
+    }
+
+    function addCylIdx(faces, cx, cy, cz, axis, r, len, segs, rgb, opt = {}) {
+      const h = len / 2;
+      const ring = (pos) => {
+        const arr = [];
+        for (let i = 0; i < segs; i++) {
+          const th = (i / segs) * Math.PI * 2;
+          const ca = Math.cos(th) * r, sa = Math.sin(th) * r;
+          if (axis === "x") arr.push([cx + pos, cy + ca, cz + sa]);
+          else if (axis === "y") arr.push([cx + ca, cy + pos, cz + sa]);
+          else arr.push([cx + ca, cy + sa, cz + pos]);
+        }
+        return arr;
+      };
+      const r0 = ring(-h), r1 = ring(h);
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        addPolyIdx(faces, [r0[i], r0[j], r1[j], r1[i]], rgb, opt);
+      }
+      addPolyIdx(faces, [...r0].reverse(), rgb, opt);
+      addPolyIdx(faces, r1, rgb, opt);
+    }
+
+    function renderCradleModel(faces, decals, labels, ex) {
+      const rock = simState.angle;
+      const MAT_STEEL  = [48, 58, 74];
+      const MAT_ALU    = [182, 194, 208];
+      const MAT_BRASS  = [212, 162, 74];
+      const MAT_RUBBER = [32, 37, 46];
+      const MAT_STOP   = [215, 42, 74];
+      const MAT_PMMA   = [192, 226, 248];
+      const MAT_COTTON = [242, 236, 224];
+      const MAT_ABS    = [34, 43, 58];
+      const MAT_CELL   = [16, 148, 102];
+
+      const fl = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        fl.push([Math.cos(a) * 195, -0.5, Math.sin(a) * 175]);
+      }
+      addPolyIdx(faces, fl, [15, 25, 42], { alpha: 0.72, unlit: true, bothSides: true });
+      [[-137,-128],[-137,128],[137,-128],[137,128]].forEach(fp => {
+        const sh = [];
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          sh.push([fp[0] + Math.cos(a) * 18, 0.2, fp[1] + Math.sin(a) * 18]);
+        }
+        addPolyIdx(faces, sh, [3, 6, 12], { alpha: 0.72, unlit: true, bothSides: true });
+      });
+
+      if (cadState.layers.frame) {
+        [
+          [[-137, 5, -128], [-137, 278, -4]], [[-137, 5, 128], [-137, 278, 4]],
+          [[137, 5, -128], [137, 278, -4]],   [[137, 5, 128], [137, 278, 4]],
+          [[-137, 48, -108], [137, 48, -108]], [[-137, 48, 108], [137, 48, 108]],
+          [[-137, 48, -108], [-137, 48, 108]], [[137, 48, -108], [137, 48, 108]],
+          [[-52, 48, -108], [-52, 48, 108]],   [[46, 48, -108], [46, 48, 108]]
+        ].forEach(b => addStrutIdx(faces, b[0], b[1], 12, MAT_STEEL, { specPow: 24, specInt: 0.25 }));
+        [[-137,-128],[-137,128],[137,-128],[137,128]].forEach(fp => {
+          addSolidIdxBox(faces, fp[0], 4, fp[1], 20, 8, 20, MAT_RUBBER, { specPow: 6, specInt: 0.08 });
+        });
+        [-137, 137].forEach(fx => {
+          addCylIdx(faces, fx - Math.sign(fx) * 8, 278, 0, "x", 15, 4, 14, MAT_STEEL, { specPow: 28, specInt: 0.3 });
+          addSolidIdxBox(faces, fx - Math.sign(fx) * 8, 266, 0, 4, 18, 30, MAT_STEEL, { specPow: 24, specInt: 0.2 });
+        });
+      }
+
+      const bOff = ex * 52;
+      if (cadState.layers.drive) {
+        [-125, 125].forEach(bx => {
+          addCylIdx(faces, bx, 278, 0, "x", 11, 7, 14, MAT_ALU, { specPow: 44, specInt: 0.55 });
+          addCylIdx(faces, bx - Math.sign(bx) * 2, 278, 0, "x", 4, 14, 10, [220, 228, 238], { specPow: 55, specInt: 0.65 });
+        });
+        [-119, 119].forEach(hx => {
+          const bot = pivotIdxPt([hx, 174 + bOff, 0], rock);
+          addStrutIdx(faces, [hx, 278, 0], bot, 7, MAT_ALU, { specPow: 38, specInt: 0.42 });
+          const br = pivotIdxPt([hx - Math.sign(hx) * 3, 186 + bOff, 0], rock);
+          addSolidIdxBox(faces, br[0], br[1], br[2], 6, 8, 18, MAT_ALU, { specPow: 34, specInt: 0.35 });
+        });
+        addSolidIdxBox(faces, -68, 55.5 - ex * 16, -48, 48, 3, 44, MAT_RUBBER, { specPow: 6, specInt: 0.08 });
+        addCylIdx(faces, -82, 75 - ex * 16, -48, "x", 12.5, 34, 14, [42, 52, 66], { specPow: 32, specInt: 0.4 });
+        addCylIdx(faces, -100, 75 - ex * 16, -48, "x", 11, 4, 12, MAT_BRASS, { specPow: 48, specInt: 0.6 });
+        addSolidIdxBox(faces, -54, 75 - ex * 16, -48, 22, 36, 32, MAT_ALU, { specPow: 40, specInt: 0.45 });
+        addCylIdx(faces, -32, 75 - ex * 16, -48, "x", 16.5, 4, 16, MAT_BRASS, { specPow: 46, specInt: 0.55 });
+        const pinZ = -48 + Math.sin(simState.phase) * 13;
+        const pinY = 75 - ex * 16 + Math.cos(simState.phase) * 13;
+        const rollerP = [-27.5, 113.5 + bOff, 0];
+        addStrutIdx(faces, [-27.5, pinY, pinZ], rollerP, 4.5, MAT_ALU, { specPow: 48, specInt: 0.6 });
+        addCylIdx(faces, rollerP[0], rollerP[1], rollerP[2], "x", 2.8, 7, 10, MAT_BRASS, { specPow: 50, specInt: 0.65 });
+        addSolidIdxBox(faces, -31, 78.5 - ex * 8, -33, 20, 49, 74, [120, 142, 168], { alpha: 0.22, bothSides: true, specPow: 42, specInt: 0.45 });
+      }
+
+      if (cadState.layers.basket) {
+        const mOff = ex * 98;
+        const fOpt = { alpha: 0.36, bothSides: true, specPow: 48, specInt: 0.55, rockDeg: rock, edge: "rgba(218,240,255,0.6)" };
+        const zBase = 126 + bOff, zWallBot = 128 + bOff;
+        addSolidIdxBox(faces, 0, zBase, 0, 232, 4, 148, MAT_PMMA, { ...fOpt, alpha: 0.44 });
+        const segs = 12;
+        [-72, 72].forEach(wz => {
+          for (let i = 0; i < segs; i++) {
+            const x0 = -116 + (i / segs) * 232, x1 = -116 + ((i + 1) / segs) * 232;
+            const prof = (x) => {
+              const u = Math.abs(x) / 116.0;
+              return zWallBot + 96 + (u < 0.58 ? -14.0 * Math.cos((u / 0.58) * Math.PI * 0.5) : 0) + (u > 0.88 ? -8.0 * Math.pow((u - 0.88) / 0.12, 2) : 0);
+            };
+            addPolyIdx(faces, [[x0, zWallBot, wz], [x1, zWallBot, wz], [x1, prof(x1), wz], [x0, prof(x0), wz]], MAT_PMMA, fOpt);
+          }
+          for (let sx = -77; sx <= 77; sx += 22) {
+            addPolyIdx(faces, [[sx-3.5, zWallBot+20, wz], [sx+3.5, zWallBot+20, wz], [sx+3.5, zWallBot+56, wz], [sx-3.5, zWallBot+56, wz]], [215, 238, 252], { alpha: 0.25, unlit: true, bothSides: true, rockDeg: rock, edge: "rgba(186,230,253,0.75)" });
+          }
+        });
+        [-114, 114].forEach(wx => {
+          addPolyIdx(faces, [[wx, zWallBot, -70], [wx, zWallBot, 70], [wx, zWallBot + 94, 70], [wx, zWallBot + 94, -70]], MAT_PMMA, fOpt);
+        });
+        addSolidIdxBox(faces, 0, 138 + mOff, 0, 218, 18, 134, MAT_COTTON, { specPow: 6, specInt: 0.08, rockDeg: rock, edge: "rgba(205,196,180,0.6)" });
+        addSolidIdxBox(faces, 0, 147.5 + mOff, 0, 208, 2, 124, [250, 247, 240], { specPow: 4, specInt: 0.05, rockDeg: rock, edge: "rgba(180,170,152,0.5)" });
+        const wCol = simState.wetnessDetected ? [239, 68, 68] : [56, 189, 248];
+        for (let i = -2; i <= 2; i++) {
+          const pa = pivotIdxPt([i * 34, 128.5 + mOff * 0.65, -48], rock);
+          const pb = pivotIdxPt([i * 34 + 12, 128.5 + mOff * 0.65, 48], rock);
+          addStrutIdx(faces, pa, pb, 1.5, wCol, { unlit: true });
+        }
+        addSolidIdxBox(faces, -119, 166 + bOff, 58, 7, 18, 14, [241, 245, 249], { specPow: 12, specInt: 0.2, rockDeg: rock });
+        addSolidIdxBox(faces, -27.5, 122 + bOff, 0, 12, 4, 54, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+        addSolidIdxBox(faces, -27.5, 115 + bOff, -25.5, 12, 10, 3, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+        addSolidIdxBox(faces, -27.5, 115 + bOff, 25.5, 12, 10, 3, MAT_STEEL, { specPow: 24, specInt: 0.3, rockDeg: rock });
+      }
+
+      if (cadState.layers.safety) {
+        [-123, 123].forEach(sx => [-20, 20].forEach(sz => addSolidIdxBox(faces, sx, 212, sz, 10, 9, 4, MAT_STOP, { specPow: 16, specInt: 0.2 })));
+        addCylIdx(faces, 0, 84 + ex * 18, 0, "y", 3, 60, 10, MAT_ALU, { specPow: 46, specInt: 0.55 });
+        addCylIdx(faces, 0, 36, 0, "y", 10, 10, 14, MAT_ABS, { specPow: 22, specInt: 0.3 });
+      }
+
+      if (cadState.layers.elec) {
+        const eOff = ex * 38;
+        const ledCol = (simState.estopTripped || (simState.ackPending && simState.alarmPhase)) ? [239, 68, 68] : (simState.limitTripped ? [245, 158, 11] : [16, 185, 129]);
+        addSolidIdxBox(faces, 62, 71 + eOff * 0.4, 0, 112, 34, 76, MAT_ABS, { specPow: 16, specInt: 0.22 });
+        addSolidIdxBox(faces, 62, 89 + eOff * 0.9, 0, 111, 2, 75, [196, 224, 245], { alpha: 0.28, bothSides: true, specPow: 45, specInt: 0.5 });
+        addSolidIdxBox(faces, 62, 62 + eOff * 0.4, 0, 104, 2, 68, [22, 110, 56], { specPow: 22, specInt: 0.3 });
+        addCylIdx(faces, 95, 76 + eOff * 0.4, 40, "z", 3, 6, 10, ledCol, { unlit: true });
+        addCylIdx(faces, 94, 76 + eOff * 0.4, 41, "z", 7.5, 9, 12, [220, 38, 38], { specPow: 28, specInt: 0.35 });
+        addSolidIdxBox(faces, 62, 22.8 - ex * 14, 0, 68, 2, 58, MAT_ABS, { specPow: 12, specInt: 0.15 });
+        [-18.5, 0, 18.5].forEach(cy => addCylIdx(faces, 62, 33 - ex * 14, cy, "x", 8.8, 65, 12, MAT_CELL, { specPow: 34, specInt: 0.4 }));
+        addCylIdx(faces, -72, 65 + eOff * 0.3, 48, "y", 21, 22, 16, MAT_ABS, { specPow: 18, specInt: 0.25 });
+        addCylIdx(faces, -72, 77 + eOff * 0.3, 48, "y", 15.5, 1.4, 16, MAT_ALU, { specPow: 45, specInt: 0.55 });
+      }
+
+      if (cadState.layers.dims) {
+        decals.push([[-146, 2, 152], [146, 2, 152], "#38bdf8"]);
+        labels.push({ p: [0, 12, 165], txt: "294 mm (≤ 1 ft³)", col: "#7dd3fc" });
+        decals.push([[162, 2, -137], [162, 2, 137], "#38bdf8"]);
+        labels.push({ p: [180, 12, 0], txt: "276 mm", col: "#7dd3fc" });
+        decals.push([[-162, 0, 0], [-162, 293, 0], "#38bdf8"]);
+        labels.push({ p: [-186, 155, 0], txt: "293 mm", col: "#7dd3fc" });
+      }
+    }
+
+    function renderCircuitModel(faces, decals, labels, ex) {
+      const fl = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        fl.push([Math.cos(a) * 85, -0.5, Math.sin(a) * 65]);
+      }
+      addPolyIdx(faces, fl, [15, 25, 42], { alpha: 0.72, unlit: true, bothSides: true });
+      const pcbY = 9, compLift = ex * 20, lidLift = ex * 44;
+
+      if (cadState.layers.cover) {
+        addSolidIdxBox(faces, 0, 1.5, 0, 112, 3, 76, [30, 41, 59], { specPow: 18, specInt: 0.25 });
+        addSolidIdxBox(faces, 0, 18, -36.5, 112, 30, 3, [30, 41, 59], { specPow: 18, specInt: 0.2 });
+        addSolidIdxBox(faces, -54.5, 18, 0, 3, 30, 70, [30, 41, 59], { specPow: 18, specInt: 0.2 });
+        addSolidIdxBox(faces, 54.5, 18, 0, 3, 30, 70, [30, 41, 59], { alpha: 0.55, specPow: 18, specInt: 0.2 });
+        addSolidIdxBox(faces, 0, 18, 36.5, 112, 30, 3, [30, 41, 59], { alpha: 0.40, bothSides: true, specPow: 18, specInt: 0.2 });
+        addSolidIdxBox(faces, 0, 9.8, 0, 106, 1.6, 70, [22, 108, 56], { specPow: 24, specInt: 0.28 });
+        addSolidIdxBox(faces, 0, 34.5 + lidLift, 0, 111, 2, 75, [192, 226, 248], { alpha: 0.26, bothSides: true, specPow: 48, specInt: 0.55 });
+      }
+      if (cadState.layers.mcu) {
+        addSolidIdxBox(faces, -21, pcbY + 8 + compLift, 15, 51, 2.2, 26, [24, 31, 44], { specPow: 22, specInt: 0.3 });
+        addSolidIdxBox(faces, -36, pcbY + 11 + compLift, 15, 16, 3.2, 18, [202, 212, 224], { specPow: 52, specInt: 0.65 });
+        addSolidIdxBox(faces, 2, pcbY + 11 + compLift, 15, 5.5, 3, 7.5, [182, 192, 206], { specPow: 46, specInt: 0.55 });
+        addSolidIdxBox(faces, -21, pcbY + 4.5 + compLift, 26, 38, 5, 2.2, [216, 172, 54], { specPow: 48, specInt: 0.6 });
+        addSolidIdxBox(faces, -21, pcbY + 4.5 + compLift, 4, 38, 5, 2.2, [216, 172, 54], { specPow: 48, specInt: 0.6 });
+        if (cadState.layers.dims) labels.push({ p: [-21, pcbY + 21 + compLift, 15], txt: "ESP32 DevKit V1", col: "#5eead4" });
+      }
+      if (cadState.layers.pwr) {
+        addSolidIdxBox(faces, -27, pcbY + 4 + compLift, -19, 43, 5, 21, [32, 88, 196], { specPow: 24, specInt: 0.28 });
+        addCylIdx(faces, -22, pcbY + 10 + compLift, -19, "y", 6, 7.5, 14, [184, 96, 32], { specPow: 42, specInt: 0.45 });
+        addCylIdx(faces, -2, pcbY + 7 + compLift, -14, "y", 4.5, 12, 12, [45, 56, 72], { specPow: 32, specInt: 0.4 });
+        addCylIdx(faces, 22, pcbY + 9 + compLift, -9, "y", 5.5, 16, 12, [28, 36, 48], { specPow: 32, specInt: 0.4 });
+        addCylIdx(faces, 44, pcbY + 6 + compLift, -16, "z", 2.5, 20, 10, [214, 196, 120], { specPow: 48, specInt: 0.6 });
+        if (cadState.layers.dims) labels.push({ p: [-27, pcbY + 18 + compLift, -19], txt: "LM2596S 5V", col: "#7dd3fc" });
+      }
+      if (cadState.layers.drivepcb) {
+        const relayOn = simState.pwm > 0;
+        addSolidIdxBox(faces, 37, pcbY + 8 + compLift, 20, 19, 14, 15, relayOn ? [16, 185, 129] : [37, 99, 235], { specPow: 28, specInt: 0.35 });
+        addSolidIdxBox(faces, 10, pcbY + 9 + compLift, -14, 15, 16, 8, relayOn ? [5, 150, 105] : [64, 76, 94], { specPow: 30, specInt: 0.35 });
+        addSolidIdxBox(faces, 10, pcbY + 12 + compLift, -8, 16, 18, 4, [16, 185, 129], { specPow: 42, specInt: 0.5 });
+        if (cadState.layers.dims) labels.push({ p: [37, pcbY + 21 + compLift, 20], txt: relayOn ? "K1 CLOSE" : "K1 OPEN", col: relayOn ? "#6ee7b7" : "#fda4af" });
+      }
+      if (cadState.layers.io) {
+        addSolidIdxBox(faces, 13, pcbY + 5 + compLift, 17, 20, 6, 21, [20, 26, 38], { specPow: 20, specInt: 0.25 });
+        addSolidIdxBox(faces, 32, pcbY + 5 + compLift, -26, 16, 6, 8, [30, 82, 192], { specPow: 22, specInt: 0.25 });
+        addCylIdx(faces, 32, pcbY + 9 + compLift, -26, "y", 5.5, 3, 14, [215, 224, 235], { specPow: 58, specInt: 0.7 });
+        addSolidIdxBox(faces, -40, pcbY + 5 + compLift, -2, 22, 6, 16, [30, 82, 192], { specPow: 22, specInt: 0.25 });
+        addCylIdx(faces, 32, 20, 41, "z", 7.5, 9, 12, simState.estopTripped ? [244, 63, 94] : [215, 35, 35], { specPow: 30, specInt: 0.35 });
+        addCylIdx(faces, 8, 20, 41, "z", 6.0, 8, 12, simState.alarmPhase ? [245, 158, 11] : [22, 30, 44], { specPow: 20, specInt: 0.25 });
+        addCylIdx(faces, -40, 20, 41, "z", 2.5, 6, 10, (simState.estopTripped || simState.alarmPhase) ? [239, 68, 68] : [127, 29, 29], { unlit: true });
+        if (cadState.layers.dims) labels.push({ p: [32, 32, 43], txt: "SW1 E-STOP", col: "#fda4af" });
+      }
+      if (cadState.layers.dims) {
+        labels.push({ p: [0, 3, 52], txt: "112 × 84 × 36 mm (36 CAD Parts)", col: "#7dd3fc" });
+      }
+    }
+
+    function renderCad3D() {
+      const canvas = document.getElementById("cad3dCanvas");
+      if (!canvas || canvas.offsetParent === null) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = canvas.clientWidth || 760;
+      const cssH = Math.round(cssW * 0.605);
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bg = ctx.createRadialGradient(cssW * 0.5, cssH * 0.42, 30, cssW * 0.5, cssH * 0.5, cssW * 0.72);
+      bg.addColorStop(0, "#142238");
+      bg.addColorStop(1, "#050b16");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const faces = [], decals = [], labels = [];
+      const ex = cadState.explode;
+      if (cadState.model === "cradle") renderCradleModel(faces, decals, labels, ex);
+      else renderCircuitModel(faces, decals, labels, ex);
+
+      const L1 = [-0.45, 0.68, 0.58], L2 = [0.60, 0.30, -0.74], H1 = [-0.21, 0.41, 0.89];
+      const renderList = [];
+      for (let i = 0; i < faces.length; i++) {
+        const f = faces[i];
+        const cPts = f.pts.map(camIdxTransform);
+        const ax = cPts[1][0]-cPts[0][0], ay = cPts[1][1]-cPts[0][1], az = cPts[1][2]-cPts[0][2];
+        const bx = cPts[2][0]-cPts[0][0], by = cPts[2][1]-cPts[0][1], bz = cPts[2][2]-cPts[0][2];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        if (!f.bothSides && nz < -0.02) continue;
+        if (f.bothSides && nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        let avgZ = 0;
+        const sPts = new Array(cPts.length);
+        for (let k = 0; k < cPts.length; k++) {
+          avgZ += cPts[k][2];
+          sPts[k] = projectIdxCam(cPts[k], cssW, cssH);
+        }
+        avgZ /= cPts.length;
+        let r = f.rgb[0], g = f.rgb[1], b = f.rgb[2];
+        if (!f.unlit) {
+          const diff = 0.30 + 0.62 * Math.max(0, nx*L1[0] + ny*L1[1] + nz*L1[2]) + 0.20 * Math.max(0, nx*L2[0] + ny*L2[1] + nz*L2[2]);
+          const spec = Math.pow(Math.max(0, nx*H1[0] + ny*H1[1] + nz*H1[2]), f.specPow) * f.specInt * 255;
+          r = Math.min(255, Math.round(r * diff + spec));
+          g = Math.min(255, Math.round(g * diff + spec));
+          b = Math.min(255, Math.round(b * diff + spec));
+        }
+        renderList.push({
+          pts: sPts, avgZ,
+          fill: `rgba(${r},${g},${b},${f.alpha})`,
+          stroke: f.edge || `rgba(${Math.round(r*0.72)},${Math.round(g*0.72)},${Math.round(b*0.72)},${Math.min(1, f.alpha + 0.25)})`
+        });
+      }
+
+      renderList.sort((a, b) => a.avgZ - b.avgZ);
+      renderList.forEach(f => {
+        ctx.fillStyle = f.fill;
+        ctx.strokeStyle = f.stroke;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        f.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      decals.forEach(d => {
+        const a = projectIdxCam(camIdxTransform(d[0]), cssW, cssH), b = projectIdxCam(camIdxTransform(d[1]), cssW, cssH);
+        ctx.strokeStyle = d[2]; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.textAlign = "center";
+      labels.forEach(lb => {
+        const p = projectIdxCam(camIdxTransform(lb.p), cssW, cssH);
+        ctx.fillStyle = "rgba(5,11,22,0.86)";
+        const w = ctx.measureText(lb.txt).width + 8;
+        ctx.fillRect(p.x - w / 2, p.y - 10, w, 14);
+        ctx.fillStyle = lb.col;
+        ctx.fillText(lb.txt, p.x, p.y + 1);
+      });
+    }
+
+    // Orbit & Zoom mouse/touch handlers
+    (function initCadInteraction() {
+      const c = document.getElementById("cad3dCanvas");
+      if (!c) return;
+      c.addEventListener("pointerdown", e => {
+        cadState.dragging = true;
+        cadState.autoOrbit = false;
+        document.getElementById("btnAutoOrbit").classList.remove("active");
+        cadState.lastX = e.clientX;
+        cadState.lastY = e.clientY;
+        c.setPointerCapture(e.pointerId);
+      });
+      c.addEventListener("pointermove", e => {
+        if (!cadState.dragging) return;
+        const dx = e.clientX - cadState.lastX;
+        const dy = e.clientY - cadState.lastY;
+        cadState.lastX = e.clientX;
+        cadState.lastY = e.clientY;
+        cadState.yaw += dx * 0.01;
+        cadState.pitch = Math.max(-0.2, Math.min(1.52, cadState.pitch + dy * 0.01));
+      });
+      c.addEventListener("pointerup", () => { cadState.dragging = false; });
+      c.addEventListener("wheel", e => {
+        e.preventDefault();
+        cadZoom(e.deltaY < 0 ? 1.08 : 0.92);
+      }, { passive: false });
+    })();
+
+    function recomputeFirmwareState() {
+      if (simState.estopTripped || simState.limitTripped) {
+        simState.stateName = "FAILSAFE_HALT";
+      } else if (simState.ackPending) {
+        simState.stateName = "ALERT_ESCALATION";
+      } else if (simState.rockingRequested) {
+        simState.stateName = "SOOTHING";
+      } else {
+        simState.stateName = "IDLE";
+      }
+    }
+
+    function addLog(msg, isAlert = false) {
+      recomputeFirmwareState();
+      const box = document.getElementById("simLog");
+      const ts = new Date().toISOString().slice(0, 19);
+      const csvRow = `${ts},${msg},${simState.stateName},${simState.temp.toFixed(1)},${simState.rh},${simState.wetMv},${simState.mainsPresent ? 1 : 0},${simState.estopTripped ? 1 : 0},${simState.limitTripped ? 1 : 0},${simState.ackPending ? 1 : 0},${simState.activeAlert}`;
+      simState.csvHistory.push(csvRow);
+      if (simState.csvHistory.length > 200) simState.csvHistory.splice(1, 1);
+      const line = document.createElement("div");
+      line.className = "log-line " + (isAlert ? "log-alert" : "log-ok");
+      line.textContent = csvRow;
+      box.prepend(line);
+      while (box.children.length > 25) box.removeChild(box.lastChild);
+    }
+
+    function downloadSimCsv() {
+      const blob = new Blob([simState.csvHistory.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cradle_log.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function triggerSimAlert(reason, haltMotor) {
+      simState.ackPending = true;
+      simState.activeAlert = reason;
+      if (haltMotor) {
+        simState.rockingRequested = false;
+        simState.pwm = 0;
+      }
+      recomputeFirmwareState();
+      addLog(reason, true);
+    }
+
+    function setSimSensor(kind, rawVal) {
+      const v = parseFloat(rawVal);
+      if (kind === "temp") {
+        simState.temp = v;
+        document.getElementById("lblTemp").textContent = `${v.toFixed(1)} °C`;
+      } else if (kind === "rh") {
+        simState.rh = Math.round(v);
+        document.getElementById("lblRh").textContent = `${simState.rh}%`;
+      } else if (kind === "wetMv") {
+        simState.wetMv = Math.round(v);
+        document.getElementById("lblWetMv").textContent = `${simState.wetMv} mV`;
+        if (simState.wetMv < 1450 && !simState.wetnessDetected) {
+          simState.wetnessDetected = true;
+          triggerSimAlert("WETNESS_DETECTED", false);
+        }
+      } else if (kind === "dummy") {
+        simState.dummyKg = v;
+        document.getElementById("lblDummy").textContent = `${v.toFixed(1)} kg`;
+      }
+      if (kind === "temp" || kind === "rh") {
+        const out = (simState.temp < 20.0 || simState.temp > 30.0 || simState.rh > 75);
+        if (out && !simState.envOutOfRange) {
+          simState.envOutOfRange = true;
+          triggerSimAlert("ENV_COMFORT_ALERT", false);
+        }
+      }
+      updateSimUI();
+    }
+
+    function updateSimUI() {
+      recomputeFirmwareState();
+      const badge = document.getElementById("simStatusBadge");
+      if (simState.estopTripped) {
+        badge.textContent = "FAILSAFE_HALT — E-STOP OPEN (0°)";
+        badge.className = "pill pill-rose";
+      } else if (simState.limitTripped) {
+        badge.textContent = "FAILSAFE_HALT — SW4 BUMPER LIMIT";
+        badge.className = "pill pill-amber";
+      } else if (simState.ackPending) {
+        badge.textContent = `ALERT_ESCALATION — ${simState.activeAlert}`;
+        badge.className = "pill pill-rose";
+      } else if (simState.rockingRequested) {
+        badge.textContent = "SOOTHING — 20kHz PWM ≤±4.6°";
+        badge.className = "pill pill-teal";
+      } else {
+        badge.textContent = "IDLE — SAFE & LEVEL (0°)";
+        badge.className = "pill pill-teal";
+      }
+
+      const pwmPct = Math.round((simState.pwm / 255) * 100);
+      const mins = String(Math.floor(simState.autoStopLeftSec / 60)).padStart(2, "0");
+      const secs = String(Math.floor(simState.autoStopLeftSec % 60)).padStart(2, "0");
+      const pwr = (1.4 + (simState.pwm > 0 ? (3.6 + 0.45 * simState.dummyKg) * (simState.pwm / 115) : 0) + (simState.lullaby ? 1.3 : 0)).toFixed(1);
+      document.getElementById("teleMotor").textContent = `${pwmPct}% (${simState.pwm}) | ${simState.angle.toFixed(1)}°`;
+      document.getElementById("teleRelay").textContent = `${simState.pwm > 0 ? "CLOSED" : "OPEN"} | ${mins}:${secs}`;
+      document.getElementById("teleEnv").textContent = `${simState.temp.toFixed(1)}°C / ${simState.rh}% ${simState.wetnessDetected ? "WET!" : "DRY"}`;
+      document.getElementById("teleDist").textContent = `${simState.lullaby ? "MP3 ON" : "MUTE"} | ${(2.595 + simState.dummyKg).toFixed(2)}kg`;
+      document.getElementById("telePwr").textContent = `${pwr}W | ${simState.mainsPresent ? "12V SMPS" : "3S 18650"}`;
+      document.getElementById("teleAck").textContent = simState.ackPending ? (simState.alarmPhase ? "BEEP! ACK?" : "WAIT ACK!") : "LOOP OK";
+
+      const pNet = document.getElementById("phoneNetBadge");
+      const pMsg = document.getElementById("phoneAlertMsg");
+      document.getElementById("phoneStateTag").textContent = `STATE: ${simState.stateName}`;
+      pNet.textContent = simState.wifiOnline ? "● AP+STA Wi-Fi/BLE Connected (192.168.4.1)" : "○ Wi-Fi Dropped — MicroSD + Local Buzzer Active";
+      pNet.style.color = simState.wifiOnline ? "#5eead4" : "#fbbf24";
+      document.getElementById("logStoreBadge").textContent = simState.wifiOnline ? "SD + SPIFFS Logging" : "OFFLINE SD Mode Active";
+      if (simState.ackPending) {
+        pMsg.textContent = `CAREGIVER ALERT [${simState.activeAlert}]: Check infant now & tap Ack.`;
+        pMsg.style.color = "#fda4af";
+      } else if (simState.rockingRequested) {
+        pMsg.textContent = `Gentle 20 kHz soothing active (Auto-stop in ${mins}:${secs}).`;
+        pMsg.style.color = "#a7f3d0";
+      } else {
+        pMsg.textContent = "Nursery normal — adult app idle. Alerts repeat locally even if Wi-Fi drops.";
+        pMsg.style.color = "#cbd5e1";
+      }
+    }
+
+    let simSubTick = 0;
+    function tickSimulation() {
+      simSubTick++;
+      const canRock = simState.rockingRequested && !simState.estopTripped && !simState.limitTripped;
+      if (canRock && simState.pwm < simState.targetPwm) {
+        simState.pwm = Math.min(simState.targetPwm, simState.pwm + 5);
+      } else if (!canRock && simState.pwm > 0) {
+        simState.pwm = Math.max(0, simState.pwm - 10);
+      }
+
+      if (simState.pwm > 0) {
+        simState.phase += 0.14 * (simState.pwm / simState.targetPwm);
+        simState.angle = Math.sin(simState.phase) * 4.6 * (simState.pwm / simState.targetPwm);
+        if (simSubTick % 20 === 0 && simState.autoStopLeftSec > 0) {
+          simState.autoStopLeftSec--;
+          if (simState.autoStopLeftSec === 0) {
+            simState.rockingRequested = false;
+            addLog("ROCK_AUTO_STOP_10MIN");
+          }
+        }
+      } else {
+        simState.angle *= 0.8;
+        if (Math.abs(simState.angle) < 0.05) simState.angle = 0;
+      }
+
+      if (simState.ackPending && simSubTick % 15 === 0) {
+        simState.alarmPhase = !simState.alarmPhase;
+      } else if (!simState.ackPending) {
+        simState.alarmPhase = false;
+      }
+
+      if (cadState.autoOrbit && !cadState.dragging) {
+        cadState.yaw += 0.012;
+      }
+      updateSimUI();
+      renderCad3D();
+    }
+
+    function simAction(type) {
+      if (type === "rock") {
+        if (simState.estopTripped || simState.limitTripped) {
+          addLog("ROCK_BLOCKED_SAFETY_INTERLOCK", true);
+        } else {
+          simState.rockingRequested = !simState.rockingRequested;
+          if (simState.rockingRequested) simState.autoStopLeftSec = 600;
+          addLog(simState.rockingRequested ? "BTN_ROCK_START" : "BTN_ROCK_STOP");
+        }
+      } else if (type === "lullaby") {
+        simState.lullaby = !simState.lullaby;
+        addLog(simState.lullaby ? "LULLABY_ON" : "LULLABY_OFF");
+      } else if (type === "mains") {
+        simState.mainsPresent = !simState.mainsPresent;
+        addLog(simState.mainsPresent ? "MAINS_12V_RESTORED" : "POWER_CUT_18650_BACKUP", !simState.mainsPresent);
+      } else if (type === "wifi") {
+        simState.wifiOnline = !simState.wifiOnline;
+        addLog(simState.wifiOnline ? "WIFI_LINK_RESTORED" : "WIFI_DROPPED_SD_LOCAL_ONLY", !simState.wifiOnline);
+      } else if (type === "limit") {
+        simState.limitTripped = !simState.limitTripped;
+        if (simState.limitTripped) triggerSimAlert("LIMIT_BUMPER_TRIP", true);
+        else addLog("LIMIT_BUMPER_RELEASED");
+      } else if (type === "estop") {
+        simState.estopTripped = !simState.estopTripped;
+        if (simState.estopTripped) {
+          simState.lullaby = false;
+          triggerSimAlert("ESTOP_HARD_CUTOFF", true);
+        } else {
+          addLog("ESTOP_RELEASED");
+        }
+      } else if (type === "ack") {
+        if (!simState.estopTripped && !simState.limitTripped) {
+          simState.wetnessDetected = false;
+          simState.envOutOfRange = false;
+          simState.ackPending = false;
+          simState.activeAlert = "NONE";
+          simState.temp = 26.4;
+          simState.rh = 54;
+          simState.wetMv = 3200;
+          document.getElementById("slTemp").value = "26.4";
+          document.getElementById("lblTemp").textContent = "26.4 °C";
+          document.getElementById("slRh").value = "54";
+          document.getElementById("lblRh").textContent = "54%";
+          document.getElementById("slWet").value = "3200";
+          document.getElementById("lblWetMv").textContent = "3200 mV";
+          addLog("ADULT_ACK_CLEAR");
+        } else {
+          addLog("ACK_BLOCKED_CLEAR_ESTOP_OR_LIMIT_FIRST", true);
+        }
+      }
+      updateSimUI();
+      renderCad3D();
+    }
+
+    setInterval(tickSimulation, 50);
+    addLog("BOOT_READY");
+    updateSimUI();
+    renderCad3D();
+
+    // ===================== 7. DECISION NOTES (LOCAL STORAGE) =====================
+    const defaultNotes = {
+      option: "Concept 4 (1×1×1 ft CRCA MS + 4 mm Acrylic + Cotton + ESP32) implementing Option 5 Supervision Loop",
+      agreed: "Engineering Exploration Design Team & Course Instructor (pending final review)",
+      targets: "Volume (≤ 304.8 mm³ = 1 ft³), mass (2.595 kg < 15 kg), rocking (≤±6° hardware stop, 0.3–0.6 Hz), comfort (20–30 °C, ≤75% RH), auto-stop (10 min)",
+      next: "1) Fabricate 12×12 CRCA frame & laser-cut 4 mm acrylic DXF; 2) Assemble 3D ESP32 PCB & test 20 kHz PWM + K1 cutoff; 3) Dummy-rig acoustic/power verification"
+    };
+    function loadDecisionNotes() {
+      let saved = defaultNotes;
+      try {
+        const raw = localStorage.getItem("smartCradleDecisionNotes_v1");
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+      document.getElementById("dnOption").value = saved.option || defaultNotes.option;
+      document.getElementById("dnAgreed").value = saved.agreed || defaultNotes.agreed;
+      document.getElementById("dnTargets").value = saved.targets || defaultNotes.targets;
+      document.getElementById("dnNext").value = saved.next || defaultNotes.next;
+    }
+    function saveDecisionNotes() {
+      const data = {
+        option: document.getElementById("dnOption").value,
+        agreed: document.getElementById("dnAgreed").value,
+        targets: document.getElementById("dnTargets").value,
+        next: document.getElementById("dnNext").value
+      };
+      try { localStorage.setItem("smartCradleDecisionNotes_v1", JSON.stringify(data)); } catch (e) {}
+      document.getElementById("dnSavedMsg").textContent = "Saved to browser storage.";
+    }
+    function resetDecisionNotes() {
+      try { localStorage.removeItem("smartCradleDecisionNotes_v1"); } catch (e) {}
+      loadDecisionNotes();
+      document.getElementById("dnSavedMsg").textContent = "Reset to default engineering plan.";
+    }
+    loadDecisionNotes();
+
+    // ===================== 8. MARKITDOWN TRACEABILITY PREVIEW =====================
+    document.getElementById("mdRawPreview").textContent =
+`# MarkItDown & text-to-cad Verification
+Source CSV : e:\\ProgramData\\dvdv\\source_data.csv (converted via markitdown:convert_to_markdown)
+3D CAD     : e:\\ProgramData\\dvdv\\cad_1ft\\STEP\\smart_cradle_1ft.step & esp32_circuit_3d.step
+Firmware   : e:\\ProgramData\\dvdv\\esp32_firmware\\smart_cradle_esp32.ino (465 lines C++ / Arduino)
+Schematic  : e:\\ProgramData\\dvdv\\smart_cradle_circuit_diagram.svg (SC-C4-ELEC-01)
+Webpage    : e:\\ProgramData\\dvdv\\index.html
+
+## Verified Totals & Physical Measurements
+- Requirements Q&A Rows : 28 / 28 preserved
+- Objectives / Constraints / Functions : 8 / 7 / 6 groups (19 subfunctions)
+- Morphological Chart   : 6 groups × 19 subfunctions × 4 Means columns
+- Concept Matrix        : 5 Concepts × 19 subfunctions
+- Weighted Pugh Matrix  : Concept 4 Winner (+108 weighted / +15 unweighted, 0 negative)
+- 1x1x1 ft CAD Envelope : 294.0 × 276.0 × 293.0 mm (<= 304.8 mm), 99 parts, 2.595 kg, 0 clashes
+- 3D ESP32 Circuit CAD  : 112.0 × 84.0 × 36.0 mm, 36 parts, 0.310 kg, 0 clashes
+- Complete BOM Total    : ₹3,730 across 11 subsystems (₹770 headroom under ₹4,500 target)
+- PDF Options Preserved : Pages 1–7 (Need Table, Quick Comparison, Options 1–5, Safety/Wording/Standards/Notes)`;
+  </script>
+</body>
+</html>

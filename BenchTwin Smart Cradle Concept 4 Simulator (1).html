@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BenchTwin Virtual Workbench — Smart Cradle Concept 4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bench: {
+              bg: '#0b0f17',
+              panel: '#111827',
+              card: '#1a2234',
+              border: '#263248',
+              accent: '#3b82f6',
+              green: '#10b981',
+              amber: '#f59e0b',
+              red: '#ef4444',
+              cyan: '#06b6d4',
+              purple: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and crisp workbench grid */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #263248; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+    .workbench-grid {
+      background-color: #090d14;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 75%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .wire-flow {
+      stroke-dasharray: 8 4;
+      animation: flowDash 0.65s linear infinite;
+    }
+    .wire-flow-fast {
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.25s linear infinite;
+    }
+
+    @keyframes spinMotor {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .motor-spinning {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spinMotor var(--spin-dur, 1s) linear infinite;
+    }
+
+    input[type="range"] {
+      accent-color: #3b82f6;
+    }
+  </style>
+</head>
+<body class="bg-bench-bg text-slate-100 font-sans antialiased overflow-hidden h-screen flex flex-col select-none">
+
+  <!-- TOP BENCH-TWIN WORKBENCH HEADER -->
+  <header class="bg-bench-panel border-b border-bench-border px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+    <!-- Brand & Project Title -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 bg-blue-600/15 border border-blue-500/40 px-2.5 py-1 rounded-lg">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-mono font-bold text-sm tracking-tight text-blue-400">BenchTwin</span>
+        <span class="text-[10px] font-mono uppercase bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded">v2.5D</span>
+      </div>
+      <div>
+        <h1 class="text-sm font-semibold text-white leading-tight">Smart Cradle Concept 4 — Fail-Safe Hardware Twin</h1>
+        <p class="text-[11px] text-slate-400 font-mono">12V DC / 3S 18650 UPS • ESP32 DevKit V1 • DPST E-Stop • 20 kHz PWM</p>
+      </div>
+    </div>
+
+    <!-- Simulation Controls -->
+    <div class="flex items-center gap-1.5 bg-bench-card p-1 rounded-xl border border-bench-border">
+      <button id="btn-sim-start" onclick="setSimulation(true)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm">
+        <span>▶</span> Simulate
+      </button>
+      <button id="btn-sim-stop" onclick="setSimulation(false)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition">
+        <span>⏹</span> Stop
+      </button>
+      <button onclick="resetSimulation()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/60 transition" title="Reset all controls & selections">
+        <span>🔄</span> Reset
+      </button>
+    </div>
+
+    <!-- Subsystem Isolation Filter -->
+    <div class="flex items-center gap-2">
+      <label for="subsystem-filter" class="text-[11px] font-medium text-slate-400 hidden xl:inline">Isolate Subsystem:</label>
+      <select id="subsystem-filter" onchange="setSubsystemFilter(this.value)" class="bg-bench-card border border-bench-border text-xs font-medium text-slate-100 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+        <option value="all">All Subsystems (Full Bench)</option>
+        <option value="1">1. Power & Dual-Diode UPS</option>
+        <option value="2">2. E-Stop, Relay & 20 kHz Motor PWM</option>
+        <option value="3">3. Isolated Sensors & Interlocks</option>
+        <option value="4">4. Audio, RTC, Logging & Alerts</option>
+      </select>
+
+      <button id="btn-dim-toggle" onclick="toggleDimMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600/20 border border-blue-500/40 text-blue-300 hover:bg-blue-600/30 transition" title="Toggle dimming of unselected wires">
+        Dim Unselected: <span id="dim-mode-label" class="font-bold">ON</span>
+      </button>
+
+      <button id="btn-probe-mode" onclick="toggleProbeMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition" title="Switch between Multimeter DC/State and Oscilloscope/Pulse view">
+        Probe: <span id="probe-mode-label" class="font-bold">DMM</span>
+      </button>
+
+      <button onclick="openExportModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+        📋 Export Pinout & Code
+      </button>
+    </div>
+
+    <!-- Live Multimeter Probe Readout -->
+    <div class="flex items-center gap-2 bg-black/60 border border-amber-500/40 px-3 py-1 rounded-xl font-mono">
+      <div class="flex flex-col">
+        <span class="text-[9px] uppercase tracking-wider text-amber-400/80">DMM Probe</span>
+        <span id="dmm-net-name" class="text-[11px] text-slate-300 truncate max-w-[130px]">Click any wire/pin</span>
+      </div>
+      <div class="h-6 w-px bg-slate-700"></div>
+      <div class="text-right">
+        <div id="dmm-voltage" class="text-sm font-bold text-amber-400">12.00 V</div>
+        <div id="dmm-current" class="text-[10px] text-emerald-400">0.59 A • BUS</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKBENCH WORKSPACE -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT PANEL: PARTS BIN & PIN-TO-PIN NETLIST INSPECTOR -->
+    <aside class="w-72 lg:w-80 bg-bench-panel border-r border-bench-border flex flex-col shrink-0 z-10 overflow-hidden">
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-bench-border bg-bench-card/60 p-1 gap-1 shrink-0">
+        <button id="tab-btn-netlist" onclick="switchLeftTab('netlist')" class="py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white transition">
+          Pin-to-Pin Netlist
+        </button>
+        <button id="tab-btn-bom" onclick="switchLeftTab('bom')" class="py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">
+          Parts Bin (BOM)
+        </button>
+      </div>
+
+      <!-- Active Selection Inspector Card -->
+      <div id="selection-inspector" class="p-3 bg-slate-900/90 border-b border-bench-border shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-blue-400 font-semibold">Selected Wire / Module</span>
+          <button onclick="clearSelection()" class="text-[11px] text-slate-400 hover:text-white underline">Clear Focus</button>
+        </div>
+        <div id="inspector-title" class="text-xs font-bold text-white">Full System Overview</div>
+        <div id="inspector-desc" class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+          Click any colored wire, pin header, or hardware module on the workbench to isolate its exact pin-to-pin path and live voltage.
+        </div>
+        <div id="inspector-endpoints" class="mt-2 hidden space-y-1 font-mono text-[11px] bg-black/50 p-2 rounded-lg border border-slate-800">
+        </div>
+      </div>
+
+      <!-- Tab Content: Netlist -->
+      <div id="left-tab-netlist" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Tab Content: Parts Bin / BOM -->
+      <div id="left-tab-bom" class="flex-1 overflow-y-auto p-2 space-y-1.5 hidden">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: INTERACTIVE 2.5D VECTOR HARDWARE BENCH -->
+    <main class="flex-1 relative workbench-grid overflow-hidden flex flex-col">
+      <!-- Floating Legend & Zoom Bar -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+        <!-- Wire Color Legend -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2.5 bg-bench-panel/90 backdrop-blur-md border border-bench-border px-3 py-1.5 rounded-xl text-[11px] shadow-lg">
+          <span class="font-semibold text-slate-300">Wires:</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Power (12V/5V/3.3V)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Ground</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>PWM / Control</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>I2C / UART / SPI</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Sensors</span>
+        </div>
+
+        <!-- Pan & Zoom Controls -->
+        <div class="pointer-events-auto flex items-center gap-1 bg-bench-panel/90 backdrop-blur-md border border-bench-border p-1 rounded-xl shadow-lg">
+          <button onclick="zoomCanvas(1.15)" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 text-xs font-bold" title="Zoom In">+</button>
+          <span id="zoom-level" class="text-[11px] font-mono px-1.5 text-slate-300">100%</span>
+          <button onclick="zoomCanvas(0.87)" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 text-xs font-bold" title="Zoom Out">−</button>
+          <button onclick="resetView()" class="px-2 py-1 rounded-lg hover:bg-slate-700 text-[11px] text-slate-300" title="Fit Workbench">Fit</button>
+        </div>
+      </div>
+
+      <!-- SVG Interactive Hardware Canvas -->
+      <div id="canvas-viewport" class="w-full h-full cursor-grab active:cursor-grabbing">
+        <svg id="bench-svg" viewBox="0 0 1440 900" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- Drop shadows for 2.5D hardware PCB depth -->
+            <filter id="pcb-shadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+            </filter>
+            <filter id="glow-active" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+            <!-- PCB Perfboard Dot Pattern -->
+            <pattern id="perf-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="1.1" fill="#334155" />
+            </pattern>
+          </defs>
+
+          <!-- Pan/Zoom Transform Group -->
+          <g id="bench-world">
+            <!-- Subsystem Zone Backplates -->
+            <g id="zone-backplates">
+              <!-- Zone 1: Top Left -->
+              <rect x="24" y="54" width="445" height="330" rx="14" fill="#0f172a" fill-opacity="0.65" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="38" y="76" fill="#f59e0b" font-family="JetBrains Mono" font-size="11" font-weight="700">1. POWER-PATH UPS, MAINS SENSE & DUAL REGULATION</text>
+
+              <!-- Zone 2: Top Right -->
+              <rect x="970" y="54" width="446" height="330" rx="14" fill="#0f172a" fill-opacity="0.65" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="984" y="76" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">2. HARDWARE E-STOP, FAIL-SAFE RELAY & 20 kHz PWM</text>
+
+              <!-- Zone 3: Bottom Left -->
+              <rect x="24" y="405" width="445" height="470" rx="14" fill="#0f172a" fill-opacity="0.65" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="38" y="427" fill="#06b6d4" font-family="JetBrains Mono" font-size="11" font-weight="700">3. ISOLATED WETNESS GRID (≤33 µA), DHT22 & INTERLOCKS</text>
+
+              <!-- Zone 4: Bottom Right -->
+              <rect x="970" y="405" width="446" height="470" rx="14" fill="#0f172a" fill-opacity="0.65" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="984" y="427" fill="#a855f7" font-family="JetBrains Mono" font-size="11" font-weight="700">4. OFFLINE AUDIO, MICROSD LOGGING, RTC & ALERTS</text>
+            </g>
+
+            <!-- Layer for Wires (Rendered underneath module pins, above backplates) -->
+            <g id="wires-layer"></g>
+
+            <!-- Layer for Realistic 2.5D Hardware Modules -->
+            <g id="modules-layer"></g>
+
+            <!-- Layer for Interactive Pin Nodes & Live Badges -->
+            <g id="pins-layer"></g>
+          </g>
+        </svg>
+
+        <!-- Hover / Click Floating Pin & Net Tooltip -->
+        <div id="bench-tooltip" class="hidden fixed pointer-events-none z-30 bg-slate-950/95 border border-blue-500/50 rounded-xl px-3 py-2 shadow-2xl max-w-xs font-mono text-[11px]">
+          <div id="tooltip-title" class="font-bold text-white"></div>
+          <div id="tooltip-pinmap" class="text-blue-300 text-[10px] mt-0.5"></div>
+          <div id="tooltip-live" class="text-amber-400 text-[10px] mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Status Hint Bar -->
+      <div class="bg-bench-panel/90 border-t border-bench-border px-4 py-1.5 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+        <div>
+          💡 <strong class="text-slate-200">Tip:</strong> Click any wire or module to highlight only its path. Drag background to pan, scroll wheel to zoom.
+        </div>
+        <div id="sim-status-banner" class="font-mono text-emerald-400 font-semibold">
+          ● LIVE SIMULATION RUNNING — 0 ERC ERRORS
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: INTERACTIVE HARDWARE CONTROLS, CIRCUIT CHECKS & SERIAL MONITOR -->
+    <aside class="w-80 lg:w-96 bg-bench-panel border-l border-bench-border flex flex-col shrink-0 z-10 overflow-y-auto">
+      
+      <!-- Section 1: Interactive Hardware Inputs -->
+      <div class="p-3 border-b border-bench-border">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-blue-400">Interactive Bench Controls</h2>
+          <span class="text-[10px] font-mono bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">Real-Time</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Power & E-Stop Quick Toggles -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="ctrl-mains" onclick="toggleMainsPower()" class="p-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono text-slate-300">J1 12V SMPS</span>
+                <span id="badge-mains" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              </div>
+              <div id="label-mains" class="text-xs font-bold text-white mt-1">Wall Power: ON</div>
+              <div class="text-[10px] text-slate-400 font-mono">Click to test UPS</div>
+            </button>
+
+            <button id="ctrl-estop" onclick="toggleEStop()" class="p-2.5 rounded-xl border border-slate-700 bg-bench-card hover:bg-slate-800 text-left transition">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono text-slate-300">SW1 E-STOP</span>
+                <span id="badge-estop" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <div id="label-estop" class="text-xs font-bold text-emerald-400 mt-1">ARMED (NC Closed)</div>
+              <div id="sub-estop" class="text-[10px] text-slate-400 font-mono">Motor Rail Ready</div>
+            </button>
+          </div>
+
+          <!-- Motor 20 kHz PWM Speed Slider -->
+          <div class="bg-bench-card p-2.5 rounded-xl border border-bench-border">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-200">Cradle Swing PWM (20 kHz)</span>
+              <span id="val-pwm" class="font-mono font-bold text-amber-400">45%</span>
+            </div>
+            <input id="slider-pwm" type="range" min="0" max="100" value="45" oninput="updateControls()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+              <span>GPIO26 → Q2 IRLZ44N</span>
+              <span id="motor-rpm-readout" class="text-slate-300">14 RPM • 0.42 A</span>
+            </div>
+          </div>
+
+          <!-- Wetness Sensor Grid Slider & Pulse Trigger -->
+          <div class="bg-bench-card p-2.5 rounded-xl border border-bench-border">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-200">J3 Wetness Grid (≤33 µA Pulse)</span>
+              <div class="flex items-center gap-1.5">
+                <span id="val-wet" class="font-mono font-bold text-cyan-400">12% (Dry)</span>
+                <button onclick="triggerWetnessPulse()" class="px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-500/40 text-[10px] font-mono text-cyan-300 transition" title="Send a 45 ms microamp wetness sense pulse">
+                  ⚡ 45ms Pulse
+                </button>
+              </div>
+            </div>
+            <input id="slider-wet" type="range" min="0" max="100" value="12" oninput="updateControls()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+              <span>GPIO27 Pulse → GPIO34 ADC1</span>
+              <span id="wet-alert-status" class="text-emerald-400">Normal (&lt;40%)</span>
+            </div>
+          </div>
+
+          <!-- 3S Battery Voltage Slider -->
+          <div class="bg-bench-card p-2.5 rounded-xl border border-bench-border">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-200">BT1 3S 18650 Pack Voltage</span>
+              <span id="val-batt" class="font-mono font-bold text-emerald-400">11.40 V</span>
+            </div>
+            <input id="slider-batt" type="range" min="9.0" max="12.6" step="0.1" value="11.4" oninput="updateControls()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+              <span>3S Li-ion BMS (9.0V–12.6V)</span>
+              <span id="batt-soc-readout" class="text-slate-300">~65% SoC</span>
+            </div>
+          </div>
+
+          <!-- DHT22 Temp, Humidity & Limit Switch -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-bench-card p-2 rounded-xl border border-bench-border space-y-1.5">
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="text-slate-300 font-medium">DHT22 Temp</span>
+                  <span id="val-temp" class="font-mono text-amber-400 font-bold">26°C</span>
+                </div>
+                <input id="slider-temp" type="range" min="18" max="42" value="26" oninput="updateControls()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="text-slate-300 font-medium">Humidity</span>
+                  <span id="val-humid" class="font-mono text-sky-400 font-bold">54%</span>
+                </div>
+                <input id="slider-humid" type="range" min="20" max="95" value="54" oninput="updateControls()" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+
+            <button id="ctrl-limit" onclick="toggleLimitSwitch()" class="bg-bench-card p-2 rounded-xl border border-bench-border hover:border-blue-500/50 text-left transition flex flex-col justify-between">
+              <div class="text-[10px] font-mono text-slate-400">SW4 LIMIT (GPIO13)</div>
+              <div id="label-limit" class="text-xs font-bold text-emerald-400 mt-0.5">Frame Locked (NC)</div>
+              <div class="text-[10px] text-slate-400 font-mono">Click to toggle seat</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: BenchTwin Plain-Language Circuit Checks -->
+      <div class="p-3 border-b border-bench-border">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Circuit Health Checks</h2>
+          <span class="text-[10px] font-mono text-slate-400">Plain-English Safety</span>
+        </div>
+        <div id="circuit-checks-list" class="space-y-1.5 text-[11px]">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Section 3: Simulated ESP32 Serial Monitor & Pin Timeline -->
+      <div class="p-3 flex-1 flex flex-col min-h-[205px]">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1 bg-bench-card p-0.5 rounded-lg border border-bench-border">
+            <button id="right-tab-serial" onclick="switchRightTab('serial')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white transition">
+              Serial Monitor
+            </button>
+            <button id="right-tab-timeline" onclick="switchRightTab('timeline')" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white transition">
+              Pin Timeline
+            </button>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400">115200 baud</span>
+        </div>
+        <div id="serial-monitor" class="flex-1 bg-black/80 border border-slate-800 rounded-xl p-2.5 font-mono text-[10.5px] text-emerald-300 overflow-y-auto space-y-1 leading-snug">
+        </div>
+        <div id="pin-timeline-view" class="hidden flex-1 bg-black/80 border border-slate-800 rounded-xl p-2.5 font-mono text-[10px] text-slate-200 overflow-y-auto space-y-1.5">
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- EXPORT PINOUT & ARDUINO STARTER CODE MODAL -->
+  <div id="export-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-bench-panel border border-bench-border rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-bench-border flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">BenchTwin / Arduino Pinout & Firmware Reference</h3>
+          <p class="text-xs text-slate-400">Conflict-free ESP32 DevKit V1 (38-Pin) mapping verified for Smart Cradle Concept 4</p>
+        </div>
+        <button onclick="closeExportModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ Close</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-blue-400">Complete Pin-to-Pin Netlist & ESP32 Sketch</span>
+            <button id="copy-code-btn" onclick="copyStarterCode()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+              Copy to Clipboard
+            </button>
+          </div>
+          <textarea id="export-code-area" readonly class="w-full h-80 bg-black/90 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HARDWARE MODULES & PIN DEFINITIONS (EXACT SCHEMATIC MAPPING)
+    // =========================================================================
+    const MODULES = [
+      // CENTER: ESP32 DEVKIT V1 (38-PIN)
+      {
+        id: 'U1',
+        name: 'U1: ESP32 DEVKIT V1 (38-PIN)',
+        subtitle: 'ESP-WROOM-32 • 240 MHz • Conflict-Free GPIO Map',
+        subsystem: 'all',
+        x: 540, y: 120, w: 360, h: 660,
+        color: '#0f2922',
+        border: '#10b981',
+        type: 'esp32',
+        pins: [
+          // Left Column Pins (x = 540)
+          { id: 'U1_VIN', label: 'VIN (+5V_IN)', side: 'left', y: 195, net: 'N_5V_LOGIC', role: 'Power Input' },
+          { id: 'U1_3V3', label: '3V3 (+3V3_OUT)', side: 'left', y: 235, net: 'N_3V3', role: '3.3V Regulated Out' },
+          { id: 'U1_G36', label: 'GPIO36 (VP/ADC1)', side: 'left', y: 280, net: 'N_MAINS_SNS', role: 'Mains Sense (2.98V)' },
+          { id: 'U1_G39', label: 'GPIO39 (VN/ADC1)', side: 'left', y: 325, net: 'N_SW1B_AUX', role: 'SW1B E-Stop Sense' },
+          { id: 'U1_G34', label: 'GPIO34 (ADC1)', side: 'left', y: 375, net: 'N_WET_ADC', role: 'Wetness Grid Sense' },
+          { id: 'U1_G27', label: 'GPIO27 (OUT)', side: 'left', y: 420, net: 'N_WET_EXCIT', role: '45ms Wetness Pulse' },
+          { id: 'U1_G4',  label: 'GPIO4 (1-WIRE)', side: 'left', y: 465, net: 'N_DHT22', role: 'DHT22 Temp/Humid' },
+          { id: 'U1_G13', label: 'GPIO13 (IN_PU)', side: 'left', y: 510, net: 'N_SW4_LIM', role: 'Frame Limit Switch' },
+          { id: 'U1_G35', label: 'GPIO35 (ADC1)', side: 'left', y: 555, net: 'N_ESTOP_MON', role: 'E-Stop Rail Monitor' },
+          { id: 'U1_G25', label: 'GPIO25 (OUT)', side: 'left', y: 605, net: 'N_RELAY_K1', role: 'K1 Relay Base Drive' },
+          { id: 'U1_G26', label: 'GPIO26 (PWM 20k)', side: 'left', y: 650, net: 'N_MOTOR_PWM', role: 'Q2 Gate 20 kHz PWM' },
+          { id: 'U1_GNDL',label: 'GND (COMMON)', side: 'left', y: 710, net: 'N_GND', role: 'System Ground' },
+
+          // Right Column Pins (x = 900)
+          { id: 'U1_G17', label: 'GPIO17 (TX2)', side: 'right', y: 210, net: 'N_DF_RX', role: 'DFPlayer RX (via 1k)' },
+          { id: 'U1_G16', label: 'GPIO16 (RX2)', side: 'right', y: 255, net: 'N_DF_TX', role: 'DFPlayer TX' },
+          { id: 'U1_G23', label: 'GPIO23 (MOSI)', side: 'right', y: 315, net: 'N_SPI_MOSI', role: 'MicroSD VSPI MOSI' },
+          { id: 'U1_G19', label: 'GPIO19 (MISO)', side: 'right', y: 360, net: 'N_SPI_MISO', role: 'MicroSD VSPI MISO' },
+          { id: 'U1_G18', label: 'GPIO18 (SCK)', side: 'right', y: 405, net: 'N_SPI_SCK', role: 'MicroSD VSPI SCK' },
+          { id: 'U1_G5',  label: 'GPIO5 (CS)', side: 'right', y: 450, net: 'N_SPI_CS', role: 'MicroSD VSPI CS' },
+          { id: 'U1_G21', label: 'GPIO21 (I2C SDA)', side: 'right', y: 515, net: 'N_I2C_SDA', role: 'DS3231 RTC Data' },
+          { id: 'U1_G22', label: 'GPIO22 (I2C SCL)', side: 'right', y: 560, net: 'N_I2C_SCL', role: 'DS3231 RTC Clock' },
+          { id: 'U1_G32', label: 'GPIO32 (OUT)', side: 'right', y: 625, net: 'N_BUZZER', role: 'Q3 Piezo Buzzer' },
+          { id: 'U1_G33', label: 'GPIO33 (OUT)', side: 'right', y: 670, net: 'N_ALARM_LED', role: 'D7 Red Alarm LED' },
+          { id: 'U1_GNDR',label: 'GND (COMMON)', side: 'right', y: 725, net: 'N_GND', role: 'System Ground' },
+        ]
+      },
+
+      // SUBSYSTEM 1: POWER & DUAL-DIODE UPS (TOP LEFT)
+      {
+        id: 'J1',
+        name: 'J1: 12V 2A SMPS Input',
+        subtitle: 'Isolated Barrel + F1 (2.5A) + D1 (1N5822)',
+        subsystem: '1',
+        x: 42, y: 95, w: 175, h: 86,
+        color: '#1e293b', border: '#f59e0b', type: 'power',
+        pins: [
+          { id: 'J1_OUT', label: '+12V_D1', side: 'right', y: 125, net: 'N_12V_BUS', role: 'Diode OR-ed 12V' },
+          { id: 'J1_SNS', label: 'DIV_SNS', side: 'right', y: 158, net: 'N_MAINS_SNS', role: 'R1/R2 100k/33k Tap' }
+        ]
+      },
+      {
+        id: 'BT1',
+        name: 'BT1: 3S 18650 + BMS',
+        subtitle: '11.1V 2.6Ah UPS + D2 (1N5822)',
+        subsystem: '1',
+        x: 42, y: 205, w: 175, h: 86,
+        color: '#064e3b', border: '#10b981', type: 'battery',
+        pins: [
+          { id: 'BT1_OUT', label: '+11.1V_D2', side: 'right', y: 235, net: 'N_12V_BUS', role: 'Battery UPS Rail' },
+          { id: 'BT1_GND', label: 'BATT-', side: 'right', y: 268, net: 'N_GND', role: 'Common Ground' }
+        ]
+      },
+      {
+        id: 'U2',
+        name: 'U2: LM2596S Buck (5V)',
+        subtitle: '12V → 5.0V 2A Logic + F2 1.5A PPTC',
+        subsystem: '1',
+        x: 260, y: 120, w: 185, h: 105,
+        color: '#172554', border: '#3b82f6', type: 'buck',
+        pins: [
+          { id: 'U2_IN', label: 'VIN', side: 'left', y: 145, net: 'N_12V_BUS', role: '+12V Bus Input' },
+          { id: 'U2_5V', label: '+5V_OUT', side: 'right', y: 165, net: 'N_5V_LOGIC', role: '5V Logic Rail' },
+          { id: 'U2_3V3',label: 'AMS1117 3.3V', side: 'right', y: 202, net: 'N_3V3', role: '3.3V Clean Rail' }
+        ]
+      },
+      {
+        id: 'BUS12',
+        name: '+12V_BUS Distribution',
+        subtitle: 'C1 1000µF Bulk + D3 SMBJ16A TVS',
+        subsystem: '1',
+        x: 260, y: 255, w: 185, h: 95,
+        color: '#271c19', border: '#f97316', type: 'bus',
+        pins: [
+          { id: 'BUS12_IN', label: 'BUS_IN', side: 'left', y: 285, net: 'N_12V_BUS', role: 'OR-ed Power Node' },
+          { id: 'BUS12_MOT', label: 'TO_SW1A', side: 'right', y: 315, net: 'N_12V_BUS', role: 'Feeds E-Stop SW1A' }
+        ]
+      },
+
+      // SUBSYSTEM 2: E-STOP, RELAY & 20 KHZ PWM MOTOR (TOP RIGHT)
+      {
+        id: 'SW1',
+        name: 'SW1: DPST Hardware E-Stop',
+        subtitle: 'SW1A (NC Power) + SW1B (NO Aux)',
+        subsystem: '2',
+        x: 990, y: 95, w: 185, h: 115,
+        color: '#3f151b', border: '#ef4444', type: 'estop',
+        pins: [
+          { id: 'SW1_IN', label: '+12V_IN', side: 'left', y: 125, net: 'N_12V_BUS', role: 'From +12V_BUS' },
+          { id: 'SW1_OUT', label: '+12V_PRE', side: 'right', y: 125, net: 'N_12V_PRE', role: 'Switched Motor Feed' },
+          { id: 'SW1_AUX', label: 'SW1B_AUX', side: 'left', y: 165, net: 'N_SW1B_AUX', role: 'Isolated Logic Sense' },
+          { id: 'SW1_MON', label: 'RAIL_MON', side: 'left', y: 192, net: 'N_ESTOP_MON', role: 'Post-E-Stop Divider' }
+        ]
+      },
+      {
+        id: 'K1',
+        name: 'K1: 5V Fail-Safe Relay',
+        subtitle: 'NO Contact + Q1 2N2222 + D4 1N4148',
+        subsystem: '2',
+        x: 1215, y: 95, w: 185, h: 115,
+        color: '#1e293b', border: '#f97316', type: 'relay',
+        pins: [
+          { id: 'K1_COM', label: 'COM_IN', side: 'left', y: 125, net: 'N_12V_PRE', role: 'From E-Stop NC' },
+          { id: 'K1_DRV', label: 'BASE_1k', side: 'left', y: 165, net: 'N_RELAY_K1', role: 'From GPIO25' },
+          { id: 'K1_NO',  label: '+12V_SAFE', side: 'bottom', y: 210, x: 1320, net: 'N_12V_SAFE', role: 'Safe Motor Supply' }
+        ]
+      },
+      {
+        id: 'M1',
+        name: 'M1: 12V Worm-Gear Motor',
+        subtitle: '30 RPM + D5 1N5822 Flyback + C2',
+        subsystem: '2',
+        x: 1215, y: 250, w: 185, h: 110,
+        color: '#1e293b', border: '#eab308', type: 'motor',
+        pins: [
+          { id: 'M1_POS', label: 'M+', side: 'top', y: 250, x: 1320, net: 'N_12V_SAFE', role: '+12V_MOT_SAFE' },
+          { id: 'M1_NEG', label: 'M− (DRAIN)', side: 'left', y: 315, net: 'N_MOT_DRAIN', role: 'To Q2 MOSFET Drain' }
+        ]
+      },
+      {
+        id: 'Q2',
+        name: 'Q2: IRLZ44N MOSFET Stage',
+        subtitle: '20 kHz Quiet PWM (<40 dB) + R4 100Ω',
+        subsystem: '2',
+        x: 990, y: 250, w: 185, h: 110,
+        color: '#172554', border: '#3b82f6', type: 'mosfet',
+        pins: [
+          { id: 'Q2_GATE', label: 'GATE_100Ω', side: 'left', y: 285, net: 'N_MOTOR_PWM', role: 'From GPIO26 PWM' },
+          { id: 'Q2_DRN',  label: 'DRAIN', side: 'right', y: 315, net: 'N_MOT_DRAIN', role: 'Low-Side Motor Sink' },
+          { id: 'Q2_SRC',  label: 'SOURCE', side: 'left', y: 338, net: 'N_GND', role: 'Power Ground' }
+        ]
+      },
+
+      // SUBSYSTEM 3: SENSORS & INTERLOCKS (BOTTOM LEFT)
+      {
+        id: 'J3',
+        name: 'J3: Stainless Wetness Grid',
+        subtitle: '≤33 µA Pulse + D6 BAT54S ESD Clamp',
+        subsystem: '3',
+        x: 42, y: 455, w: 205, h: 145,
+        color: '#083344', border: '#06b6d4', type: 'wetness',
+        pins: [
+          { id: 'J3_ADC', label: 'GRID_SNS', side: 'right', y: 495, net: 'N_WET_ADC', role: 'To GPIO34 (100k)' },
+          { id: 'J3_EXC', label: 'EXCIT_45ms', side: 'right', y: 545, net: 'N_WET_EXCIT', role: 'From GPIO27 Pulse' },
+          { id: 'J3_GND', label: 'PROBE_GND', side: 'right', y: 580, net: 'N_GND', role: 'Ground Reference' }
+        ]
+      },
+      {
+        id: 'U4',
+        name: 'U4: DHT22 Temp & Humidity',
+        subtitle: 'Exterior Sensor + R17 4.7k Pull-up',
+        subsystem: '3',
+        x: 42, y: 625, w: 205, h: 105,
+        color: '#1e293b', border: '#38bdf8', type: 'dht22',
+        pins: [
+          { id: 'U4_VCC', label: '+3.3V', side: 'right', y: 655, net: 'N_3V3', role: '3.3V Supply' },
+          { id: 'U4_DAT', label: 'DATA_1W', side: 'right', y: 695, net: 'N_DHT22', role: 'To GPIO4 (4.7k PU)' }
+        ]
+      },
+      {
+        id: 'SW4',
+        name: 'SW4: Frame Limit Switch',
+        subtitle: 'Stationary NC Safety Interlock + C8',
+        subsystem: '3',
+        x: 42, y: 750, w: 205, h: 100,
+        color: '#1e293b', border: '#22c55e', type: 'limit',
+        pins: [
+          { id: 'SW4_SIG', label: 'LIM_NC', side: 'right', y: 785, net: 'N_SW4_LIM', role: 'To GPIO13 (IN_PU)' },
+          { id: 'SW4_GND', label: 'GND', side: 'right', y: 825, net: 'N_GND', role: 'Common Ground' }
+        ]
+      },
+
+      // SUBSYSTEM 4: AUDIO, LOGGING, RTC & ALERTS (BOTTOM RIGHT)
+      {
+        id: 'U5',
+        name: 'U5: DFPlayer Mini + LS1 3W',
+        subtitle: '9600 bps UART2 + R9 1kΩ Hum Filter',
+        subsystem: '4',
+        x: 1165, y: 450, w: 235, h: 110,
+        color: '#1e1b4b', border: '#818cf8', type: 'audio',
+        pins: [
+          { id: 'U5_RX', label: 'RX (1kΩ)', side: 'left', y: 485, net: 'N_DF_RX', role: 'From GPIO17 TX2' },
+          { id: 'U5_TX', label: 'TX', side: 'left', y: 525, net: 'N_DF_TX', role: 'To GPIO16 RX2' }
+        ]
+      },
+      {
+        id: 'U6',
+        name: 'U6: MicroSD Logger (VSPI)',
+        subtitle: '3.3V SPI • /cradle_log.csv',
+        subsystem: '4',
+        x: 1165, y: 580, w: 235, h: 105,
+        color: '#172554', border: '#3b82f6', type: 'sd',
+        pins: [
+          { id: 'U6_MOSI', label: 'MOSI', side: 'left', y: 602, net: 'N_SPI_MOSI', role: 'From GPIO23' },
+          { id: 'U6_MISO', label: 'MISO', side: 'left', y: 625, net: 'N_SPI_MISO', role: 'To GPIO19' },
+          { id: 'U6_SCK',  label: 'SCK', side: 'left', y: 648, net: 'N_SPI_SCK', role: 'From GPIO18' },
+          { id: 'U6_CS',   label: 'CS', side: 'left', y: 670, net: 'N_SPI_CS', role: 'From GPIO5' }
+        ]
+      },
+      {
+        id: 'U7',
+        name: 'U7: DS3231 RTC + CR2032',
+        subtitle: 'I2C 0x68 + R10/R11 4.7k Pull-ups',
+        subsystem: '4',
+        x: 1165, y: 702, w: 235, h: 75,
+        color: '#1e293b', border: '#a855f7', type: 'rtc',
+        pins: [
+          { id: 'U7_SDA', label: 'SDA', side: 'left', y: 726, net: 'N_I2C_SDA', role: 'GPIO21 I2C Data' },
+          { id: 'U7_SCL', label: 'SCL', side: 'left', y: 756, net: 'N_I2C_SCL', role: 'GPIO22 I2C Clock' }
+        ]
+      },
+      {
+        id: 'BZ1',
+        name: 'BZ1 Piezo + D7/D8 LEDs',
+        subtitle: 'Q3 2N2222 Buzzer + Red Alarm + Grn PWR',
+        subsystem: '4',
+        x: 1165, y: 792, w: 235, h: 72,
+        color: '#271c19', border: '#f43f5e', type: 'alerts',
+        pins: [
+          { id: 'BZ1_IN', label: 'BZ_1k', side: 'left', y: 816, net: 'N_BUZZER', role: 'From GPIO32' },
+          { id: 'D7_IN',  label: 'ALM_LED', side: 'left', y: 846, net: 'N_ALARM_LED', role: 'From GPIO33' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. WIRE NETLIST (CLEAN ORTHOGONAL ROUTING WITH NO OVERLAPS)
+    // =========================================================================
+    // Color key: Red (#ef4444) = Power, Slate (#64748b) = Ground,
+    // Gold (#f59e0b) = PWM/Control, Cyan (#22d3ee) = I2C/UART/SPI, Emerald (#10b981) = Sensors
+    const NETS = [
+      // Subsystem 1: Power & UPS
+      {
+        id: 'N_12V_BUS',
+        name: '+12V_BUS (Diode-OR UPS Rail)',
+        subsystem: '1',
+        color: '#ef4444',
+        type: 'power',
+        endpoints: 'J1 (D1) & BT1 (D2) → U2 Buck VIN & SW1A E-Stop',
+        desc: 'Dual Schottky diodes (1N5822) let the 12V wall adapter and 3S battery share the rail safely so the battery takes over automatically if wall power drops.',
+        paths: [
+          'M 217 125 L 240 125 L 240 285 L 260 285',
+          'M 217 235 L 240 235 L 240 285',
+          'M 240 145 L 260 145',
+          'M 445 315 L 495 315 L 495 82 L 955 82 L 955 125 L 990 125'
+        ]
+      },
+      {
+        id: 'N_5V_LOGIC',
+        name: '+5V_LOGIC (Regulated Buck Rail)',
+        subsystem: '1',
+        color: '#f43f5e',
+        type: 'power',
+        endpoints: 'U2 LM2596S (+5V) → U1 ESP32 VIN',
+        desc: 'Steps 12V down efficiently to 5.0V for the ESP32 VIN input, protected by a 1.5A resettable fuse.',
+        paths: [
+          'M 445 165 L 485 165 L 485 195 L 540 195'
+        ]
+      },
+      {
+        id: 'N_3V3',
+        name: '+3V3_BUS (Clean Sensor & Logic Rail)',
+        subsystem: '1',
+        color: '#fb7185',
+        type: 'power',
+        endpoints: 'U2 AMS1117-3.3 → U1 3V3 & U4 DHT22',
+        desc: 'Provides a steady 3.3V supply for ESP32 logic pins, sensors, and pull-up resistors without overloading GPIO pins.',
+        paths: [
+          'M 445 202 L 472 202 L 472 235 L 540 235',
+          'M 472 235 L 472 655 L 247 655'
+        ]
+      },
+      {
+        id: 'N_MAINS_SNS',
+        name: 'MAINS_SNS (12V Adapter Detect)',
+        subsystem: '1',
+        color: '#10b981',
+        type: 'sensor',
+        endpoints: 'J1 Divider (100k/33k before D1) → U1 GPIO36 (VP)',
+        desc: 'Scales the wall adapter voltage down to a safe ~2.98V for GPIO36 so the ESP32 knows whether wall power or battery is active.',
+        paths: [
+          'M 217 158 L 228 158 L 228 280 L 540 280'
+        ]
+      },
+
+      // Subsystem 2: E-Stop, Relay & Motor PWM
+      {
+        id: 'N_12V_PRE',
+        name: '+12V_MOT_PRE (Post E-Stop)',
+        subsystem: '2',
+        color: '#ef4444',
+        type: 'power',
+        endpoints: 'SW1A (NC Output) → K1 Relay COM',
+        desc: 'Carries motor power after the red E-Stop switch; pressing E-Stop breaks this line physically.',
+        paths: [
+          'M 1175 125 L 1215 125'
+        ]
+      },
+      {
+        id: 'N_12V_SAFE',
+        name: '+12V_MOT_SAFE (Relay-Gated Motor +)',
+        subsystem: '2',
+        color: '#f87171',
+        type: 'power',
+        endpoints: 'K1 Relay (NO) → M1 Gear Motor (+)',
+        desc: 'Reaches the cradle motor only when the E-Stop is unpressed AND the ESP32 enables the fail-safe K1 relay.',
+        paths: [
+          'M 1320 210 L 1320 250'
+        ]
+      },
+      {
+        id: 'N_MOT_DRAIN',
+        name: 'MOTOR_LOW_SIDE (20 kHz Switched Drain)',
+        subsystem: '2',
+        color: '#f59e0b',
+        type: 'control',
+        endpoints: 'M1 Motor (−) → Q2 IRLZ44N Drain',
+        desc: 'Returns motor current through the IRLZ44N MOSFET switched at 20 kHz so motor hum stays above human hearing (<40 dB).',
+        paths: [
+          'M 1215 315 L 1175 315'
+        ]
+      },
+      {
+        id: 'N_SW1B_AUX',
+        name: 'ESTOP_AUX_SNS (SW1B Isolated)',
+        subsystem: '2',
+        color: '#f59e0b',
+        type: 'control',
+        endpoints: 'SW1B (Aux Contact) → U1 GPIO39 (VN)',
+        desc: 'Uses a separate isolated switch contact so the ESP32 can read E-Stop status safely without exposing logic pins to 12V.',
+        paths: [
+          'M 990 165 L 942 165 L 942 325 L 540 325'
+        ]
+      },
+      {
+        id: 'N_ESTOP_MON',
+        name: 'ESTOP_RAIL_MON (Post-E-Stop ADC)',
+        subsystem: '2',
+        color: '#34d399',
+        type: 'sensor',
+        endpoints: 'SW1A Post-Switch Divider → U1 GPIO35 (ADC1)',
+        desc: 'Monitors whether voltage is present downstream of the E-Stop switch using a resistor voltage divider.',
+        paths: [
+          'M 990 192 L 930 192 L 930 555 L 540 555'
+        ]
+      },
+      {
+        id: 'N_RELAY_K1',
+        name: 'RELAY_K1_EN (Fail-Safe Coil Drive)',
+        subsystem: '2',
+        color: '#fbbf24',
+        type: 'control',
+        endpoints: 'U1 GPIO25 → Q1 2N2222 Base (1kΩ) → K1 Coil',
+        desc: 'Drives the K1 relay coil through a transistor; if the ESP32 restarts or loses power, the relay opens and stops the motor.',
+        paths: [
+          'M 540 605 L 918 605 L 918 165 L 1215 165'
+        ]
+      },
+      {
+        id: 'N_MOTOR_PWM',
+        name: 'MOTOR_PWM_20K (Ultrasonic Speed Control)',
+        subsystem: '2',
+        color: '#f59e0b',
+        type: 'control',
+        endpoints: 'U1 GPIO26 (LEDC) → Q2 IRLZ44N Gate (100Ω)',
+        desc: 'Sends a 20 kHz PWM signal through a 100Ω gate resistor to smoothly vary cradle swing speed.',
+        paths: [
+          'M 540 650 L 908 650 L 908 285 L 990 285'
+        ]
+      },
+
+      // Subsystem 3: Isolated Sensors & Interlocks
+      {
+        id: 'N_WET_ADC',
+        name: 'WET_GRID_ADC (≤33 µA Sense)',
+        subsystem: '3',
+        color: '#10b981',
+        type: 'sensor',
+        endpoints: 'J3 Stainless Thread Grid → U1 GPIO34 (ADC1)',
+        desc: 'Reads moisture level across the stainless-steel thread grid using a tiny current (≤33 µA) and ESD clamp diodes.',
+        paths: [
+          'M 247 495 L 395 495 L 395 375 L 540 375'
+        ]
+      },
+      {
+        id: 'N_WET_EXCIT',
+        name: 'WET_EXCIT (45 ms / 5 s Pulse)',
+        subsystem: '3',
+        color: '#f59e0b',
+        type: 'control',
+        endpoints: 'U1 GPIO27 → J3 Wetness Grid Excitation',
+        desc: 'Pulses the wetness grid for only 45 ms every 5 seconds to prevent metal corrosion and keep current tiny.',
+        paths: [
+          'M 540 420 L 415 420 L 415 545 L 247 545'
+        ]
+      },
+      {
+        id: 'N_DHT22',
+        name: 'DHT22_DATA (1-Wire Temp/Humidity)',
+        subsystem: '3',
+        color: '#34d399',
+        type: 'sensor',
+        endpoints: 'U4 DHT22 Pin 2 → U1 GPIO4 (with 4.7kΩ PU)',
+        desc: 'Carries digital temperature and humidity readings from the DHT22 sensor to GPIO4.',
+        paths: [
+          'M 247 695 L 435 695 L 435 465 L 540 465'
+        ]
+      },
+      {
+        id: 'N_SW4_LIM',
+        name: 'SW4_LIMIT_NC (Stationary Frame Interlock)',
+        subsystem: '3',
+        color: '#10b981',
+        type: 'sensor',
+        endpoints: 'SW4 Limit Switch (NC) → U1 GPIO13 (IN_PU)',
+        desc: 'Normally-closed switch confirming the cradle frame is locked in place before motion is allowed.',
+        paths: [
+          'M 247 785 L 455 785 L 455 510 L 540 510'
+        ]
+      },
+
+      // Subsystem 4: Audio, Logging, RTC & Alerts
+      {
+        id: 'N_DF_RX',
+        name: 'DFPLAYER_RX (UART2 TX2 → 1kΩ)',
+        subsystem: '4',
+        color: '#22d3ee',
+        type: 'bus',
+        endpoints: 'U1 GPIO17 (TX2) → R9 1kΩ → U5 DFPlayer RX',
+        desc: 'Sends MP3 playback commands over UART2 with a 1kΩ resistor to reduce audio hum on the speaker.',
+        paths: [
+          'M 900 210 L 1040 210 L 1040 485 L 1165 485'
+        ]
+      },
+      {
+        id: 'N_DF_TX',
+        name: 'DFPLAYER_TX (UART2 RX2)',
+        subsystem: '4',
+        color: '#22d3ee',
+        type: 'bus',
+        endpoints: 'U5 DFPlayer TX → U1 GPIO16 (RX2)',
+        desc: 'Returns playback status messages from the DFPlayer Mini module to the ESP32.',
+        paths: [
+          'M 1165 525 L 1025 525 L 1025 255 L 900 255'
+        ]
+      },
+      {
+        id: 'N_SPI_MOSI',
+        name: 'VSPI_MOSI (MicroSD Data Out)',
+        subsystem: '4',
+        color: '#06b6d4',
+        type: 'bus',
+        endpoints: 'U1 GPIO23 → U6 MicroSD MOSI',
+        desc: 'Sends log data from the ESP32 to the MicroSD card to record /cradle_log.csv.',
+        paths: [
+          'M 900 315 L 1010 315 L 1010 602 L 1165 602'
+        ]
+      },
+      {
+        id: 'N_SPI_MISO',
+        name: 'VSPI_MISO (MicroSD Data In)',
+        subsystem: '4',
+        color: '#06b6d4',
+        type: 'bus',
+        endpoints: 'U6 MicroSD MISO → U1 GPIO19',
+        desc: 'Reads data back from the MicroSD card over the VSPI bus.',
+        paths: [
+          'M 1165 625 L 995 625 L 995 360 L 900 360'
+        ]
+      },
+      {
+        id: 'N_SPI_SCK',
+        name: 'VSPI_SCK (MicroSD Clock)',
+        subsystem: '4',
+        color: '#06b6d4',
+        type: 'bus',
+        endpoints: 'U1 GPIO18 → U6 MicroSD SCK',
+        desc: 'Clock signal keeping MicroSD data transfers synchronized.',
+        paths: [
+          'M 900 405 L 980 405 L 980 648 L 1165 648'
+        ]
+      },
+      {
+        id: 'N_SPI_CS',
+        name: 'VSPI_CS (MicroSD Chip Select)',
+        subsystem: '4',
+        color: '#06b6d4',
+        type: 'bus',
+        endpoints: 'U1 GPIO5 → U6 MicroSD CS',
+        desc: 'Selects the MicroSD module on the shared SPI bus when writing logs.',
+        paths: [
+          'M 900 450 L 965 450 L 965 670 L 1165 670'
+        ]
+      },
+      {
+        id: 'N_I2C_SDA',
+        name: 'I2C_SDA (DS3231 RTC Data)',
+        subsystem: '4',
+        color: '#67e8f9',
+        type: 'bus',
+        endpoints: 'U1 GPIO21 ↔ U7 DS3231 SDA (4.7kΩ PU)',
+        desc: 'Two-wire I2C data line used to read accurate timestamps from the DS3231 real-time clock.',
+        paths: [
+          'M 900 515 L 950 515 L 950 726 L 1165 726'
+        ]
+      },
+      {
+        id: 'N_I2C_SCL',
+        name: 'I2C_SCL (DS3231 RTC Clock)',
+        subsystem: '4',
+        color: '#67e8f9',
+        type: 'bus',
+        endpoints: 'U1 GPIO22 → U7 DS3231 SCL (4.7kΩ PU)',
+        desc: 'I2C clock line timing communication with the DS3231 RTC module.',
+        paths: [
+          'M 900 560 L 938 560 L 938 756 L 1165 756'
+        ]
+      },
+      {
+        id: 'N_BUZZER',
+        name: 'PIEZO_DRV (Audible Alert)',
+        subsystem: '4',
+        color: '#fbbf24',
+        type: 'control',
+        endpoints: 'U1 GPIO32 → Q3 2N2222 (1kΩ) → BZ1 Piezo',
+        desc: 'Switches the piezo buzzer driver to sound an alert when wetness or a safety fault occurs.',
+        paths: [
+          'M 900 625 L 924 625 L 924 816 L 1165 816'
+        ]
+      },
+      {
+        id: 'N_ALARM_LED',
+        name: 'ALARM_LED_DRV (D7 Red Indicator)',
+        subsystem: '4',
+        color: '#f59e0b',
+        type: 'control',
+        endpoints: 'U1 GPIO33 → R15 510Ω → D7 Red LED',
+        desc: 'Lights the red alarm LED through a 510Ω current-limiting resistor during alerts.',
+        paths: [
+          'M 900 670 L 912 670 L 912 846 L 1165 846'
+        ]
+      },
+      {
+        id: 'N_GND',
+        name: 'GND (Star Common Ground)',
+        subsystem: 'all',
+        color: '#64748b',
+        type: 'gnd',
+        endpoints: 'BT1 (−) • U1 GND • Q2 Source • J3 • SW4',
+        desc: 'Common 0V reference connecting power, sensors, and the ESP32 so all voltage measurements share the same baseline.',
+        paths: [
+          'M 217 268 L 235 268 L 235 710 L 540 710',
+          'M 247 580 L 235 580',
+          'M 247 825 L 235 825 L 235 710',
+          'M 990 338 L 960 338 L 960 725 L 900 725'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE SIMULATION STATE
+    // =========================================================================
+    const state = {
+      running: true,
+      subsystemFilter: 'all',
+      dimUnselected: true,
+      probeMode: 'dmm', // 'dmm' or 'scope'
+      selectedNetId: null,
+      selectedModuleId: null,
+      rightTab: 'serial', // 'serial' or 'timeline'
+      pulseActive: false,
+      // Hardware inputs
+      mainsOn: true,
+      battVoltage: 11.4,
+      eStopTripped: false,
+      pwmDuty: 45,
+      wetnessPct: 12,
+      tempC: 26,
+      humidityPct: 54,
+      limitClosed: true,
+      // Pan & Zoom
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0
+    };
+
+    // =========================================================================
+    // 4. ELECTRICAL PHYSICS & REAL-TIME CIRCUIT SOLVER
+    // =========================================================================
+    function computeCircuitTelemetry() {
+      const smpsV = 11.82; // 12.0V SMPS minus ~0.18V Schottky diode drop
+      const battV = Number(state.battVoltage) || 11.4;
+      const busV = state.mainsOn ? Math.max(smpsV, battV - 0.18) : Math.max(0, battV - 0.18);
+      const mainsSenseV = state.mainsOn ? 2.98 : 0.00;
+      const logic5V = state.running ? 5.01 : 0.00;
+      const rail3V3 = state.running ? 3.30 : 0.00;
+
+      const wetAlert = state.wetnessPct >= 40;
+      const limitFault = !state.limitClosed;
+      const anyFault = state.eStopTripped || wetAlert || limitFault;
+
+      // Fail-safe K1 relay is only energized when running, E-stop is armed, and frame limit switch is closed
+      const k1Energized = state.running && !state.eStopTripped && state.limitClosed;
+      const preEStopV = state.eStopTripped ? 0.00 : busV;
+      const safeMotorV = k1Energized ? busV : 0.00;
+
+      const effectivePwm = (k1Energized && state.pwmDuty > 0) ? state.pwmDuty : 0;
+      const motorCurrentA = effectivePwm > 0 ? (0.14 + (effectivePwm / 100) * 0.62) : 0.00;
+      const motorRpm = effectivePwm > 0 ? Math.round((effectivePwm / 100) * 30) : 0;
+
+      const logicCurrentA = state.running ? (0.16 + (wetAlert ? 0.08 : 0)) : 0.00;
+      const totalPowerW = (busV * (motorCurrentA + logicCurrentA)).toFixed(2);
+
+      const wetAdcV = Number(((state.wetnessPct / 100) * 3.15).toFixed(2));
+      const wetCurrentUa = Number(((wetAdcV / 100000) * 1e6).toFixed(1)); // <= 31.5 uA
+
+      const battSocPct = Math.min(100, Math.max(0, Math.round(((battV - 9.0) / (12.6 - 9.0)) * 100)));
+
+      return {
+        busV,
+        battV,
+        battSocPct,
+        mainsSenseV,
+        logic5V,
+        rail3V3,
+        wetAlert,
+        limitFault,
+        anyFault,
+        k1Energized,
+        preEStopV,
+        safeMotorV,
+        effectivePwm,
+        motorCurrentA,
+        motorRpm,
+        logicCurrentA,
+        totalPowerW,
+        wetAdcV,
+        wetCurrentUa
+      };
+    }
+
+    function getNetLiveReadout(netId, t) {
+      if (!state.running) return { v: '0.00 V', info: 'SIM STOPPED', scope: '0V Flatline', active: false };
+      switch (netId) {
+        case 'N_12V_BUS':
+          return { v: `${t.busV.toFixed(2)} V`, info: state.mainsOn ? 'SMPS Primary' : `3S UPS (${t.battV.toFixed(1)}V)`, scope: `${t.busV.toFixed(1)}V DC Ripple <30mV`, active: true };
+        case 'N_5V_LOGIC':
+          return { v: `${t.logic5V.toFixed(2)} V`, info: `${t.logicCurrentA.toFixed(2)} A Buck`, scope: '5.0V Regulated Rail', active: true };
+        case 'N_3V3':
+          return { v: `${t.rail3V3.toFixed(2)} V`, info: 'LDO Regulated', scope: '3.3V Clean Logic Rail', active: true };
+        case 'N_MAINS_SNS':
+          return { v: `${t.mainsSenseV.toFixed(2)} V`, info: state.mainsOn ? 'ADC1=3690' : 'ADC1=0 (UPS)', scope: state.mainsOn ? '2.98V DC (≤3.3V Safe)' : '0.00V DC', active: state.mainsOn };
+        case 'N_12V_PRE':
+          return { v: `${t.preEStopV.toFixed(2)} V`, info: state.eStopTripped ? 'E-STOP OPEN' : 'SW1A Closed', scope: state.eStopTripped ? '0V (Open Circuit)' : `${t.preEStopV.toFixed(1)}V DC`, active: !state.eStopTripped };
+        case 'N_12V_SAFE':
+          return { v: `${t.safeMotorV.toFixed(2)} V`, info: t.k1Energized ? 'K1 NO Closed' : 'K1 ISOLATED', scope: t.k1Energized ? `${t.safeMotorV.toFixed(1)}V Gated` : '0V Isolated', active: t.k1Energized };
+        case 'N_MOT_DRAIN':
+          return { v: t.effectivePwm > 0 ? `${(t.safeMotorV * (1 - t.effectivePwm / 100)).toFixed(2)} V` : `${t.safeMotorV.toFixed(2)} V`, info: `${t.motorCurrentA.toFixed(2)} A Sink`, scope: `20 kHz Square (${t.effectivePwm}%)`, active: t.effectivePwm > 0 };
+        case 'N_SW1B_AUX':
+          return { v: state.eStopTripped ? '3.30 V' : '0.00 V', info: state.eStopTripped ? 'TRIPPED (HIGH)' : 'NORMAL (LOW)', scope: state.eStopTripped ? '3.3V Logic HIGH' : '0V Logic LOW', active: state.eStopTripped };
+        case 'N_ESTOP_MON':
+          return { v: state.eStopTripped ? '0.00 V' : `${(t.preEStopV * 0.248).toFixed(2)} V`, info: 'ADC1 Rail Check', scope: 'Scaled ADC Sense', active: !state.eStopTripped };
+        case 'N_RELAY_K1':
+          return { v: t.k1Energized ? '3.30 V' : '0.00 V', info: t.k1Energized ? 'Q1 ON (K1 Active)' : 'Q1 OFF (Safe)', scope: t.k1Energized ? '3.3V Coil Drive' : '0V Off', active: t.k1Energized };
+        case 'N_MOTOR_PWM':
+          return { v: `${((t.effectivePwm / 100) * 3.3).toFixed(2)} Vavg`, info: `20 kHz @ ${t.effectivePwm}%`, scope: `20.0 kHz • ${t.effectivePwm}% Duty`, active: t.effectivePwm > 0 };
+        case 'N_WET_ADC':
+          return { v: `${t.wetAdcV.toFixed(2)} V`, info: `${t.wetCurrentUa} µA (≤33µA)`, scope: `${t.wetCurrentUa} µA Pulse Peak`, active: state.wetnessPct > 5 || state.pulseActive };
+        case 'N_WET_EXCIT':
+          return { v: state.pulseActive ? '3.30 V PULSE!' : '3.30 V Pulse', info: '45 ms / 5.0 s', scope: '45ms Pulse / 4955ms Low', active: true };
+        case 'N_DHT22':
+          return { v: '3.30 V Data', info: `${state.tempC}°C / ${state.humidityPct}% RH`, scope: '1-Wire Digital Packet', active: true };
+        case 'N_SW4_LIM':
+          return { v: state.limitClosed ? '0.00 V' : '3.30 V', info: state.limitClosed ? 'Locked (GND)' : 'OPEN FAULT!', scope: state.limitClosed ? '0V NC Closed' : '3.3V Pull-up High', active: !state.limitClosed };
+        case 'N_DF_RX':
+        case 'N_DF_TX':
+          return { v: '3.30 V UART', info: t.wetAlert ? 'Playing Lullaby' : '9600 bps Idle', scope: '9600 bps UART Frame', active: t.wetAlert };
+        case 'N_SPI_MOSI':
+        case 'N_SPI_MISO':
+        case 'N_SPI_SCK':
+        case 'N_SPI_CS':
+          return { v: '3.30 V VSPI', info: 'Logging CSV', scope: 'SPI Clock & Data', active: true };
+        case 'N_I2C_SDA':
+        case 'N_I2C_SCL':
+          return { v: '3.30 V I2C', info: 'DS3231 0x68', scope: '100 kHz I2C Bus', active: true };
+        case 'N_BUZZER':
+          return { v: t.anyFault ? '3.30 V' : '0.00 V', info: t.anyFault ? 'ALARM BEEPING' : 'Silent', scope: t.anyFault ? '2.4 kHz Tone Burst' : '0V Quiet', active: t.anyFault };
+        case 'N_ALARM_LED':
+          return { v: t.anyFault ? '3.30 V' : '0.00 V', info: t.anyFault ? 'D7 RED ON' : 'D7 OFF', scope: t.anyFault ? '3.3V Active' : '0V Off', active: t.anyFault };
+        default:
+          return { v: '0.00 V', info: 'Star Ground', scope: '0.00V Reference', active: false };
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER SVG WORKBENCH (MODULES, WIRES & INTERACTIVE PINS)
+    // =========================================================================
+    function showBenchTooltip(evt, title, pinmap, liveText) {
+      const tip = document.getElementById('bench-tooltip');
+      document.getElementById('tooltip-title').textContent = title;
+      document.getElementById('tooltip-pinmap').textContent = pinmap;
+      document.getElementById('tooltip-live').textContent = liveText;
+      tip.classList.remove('hidden');
+      moveBenchTooltip(evt);
+    }
+
+    function moveBenchTooltip(evt) {
+      const tip = document.getElementById('bench-tooltip');
+      if (tip.classList.contains('hidden')) return;
+      const offsetX = 14;
+      const offsetY = 14;
+      const x = Math.min(window.innerWidth - 280, evt.clientX + offsetX);
+      const y = Math.min(window.innerHeight - 90, evt.clientY + offsetY);
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+
+    function hideBenchTooltip() {
+      document.getElementById('bench-tooltip').classList.add('hidden');
+    }
+
+    function renderWorkbench() {
+      const wiresLayer = document.getElementById('wires-layer');
+      const modulesLayer = document.getElementById('modules-layer');
+      const pinsLayer = document.getElementById('pins-layer');
+      const telemetry = computeCircuitTelemetry();
+
+      wiresLayer.innerHTML = '';
+      modulesLayer.innerHTML = '';
+      pinsLayer.innerHTML = '';
+
+      const hasSelection = Boolean(state.selectedNetId || state.selectedModuleId);
+
+      function isNetHighlighted(net) {
+        if (state.subsystemFilter !== 'all' && net.subsystem !== 'all' && net.subsystem !== state.subsystemFilter) {
+          return false;
+        }
+        if (state.selectedNetId) return net.id === state.selectedNetId;
+        if (state.selectedModuleId) {
+          const mod = MODULES.find(m => m.id === state.selectedModuleId);
+          return mod ? mod.pins.some(p => p.net === net.id) : false;
+        }
+        return true;
+      }
+
+      function isModuleHighlighted(mod) {
+        if (state.subsystemFilter !== 'all' && mod.subsystem !== 'all' && mod.subsystem !== state.subsystemFilter) {
+          return false;
+        }
+        if (state.selectedModuleId) return mod.id === state.selectedModuleId;
+        if (state.selectedNetId) {
+          return mod.pins.some(p => p.net === state.selectedNetId);
+        }
+        return true;
+      }
+
+      // 1. RENDER WIRES
+      NETS.forEach(net => {
+        const highlighted = isNetHighlighted(net);
+        const readout = getNetLiveReadout(net.id, telemetry);
+        const dimmed = !highlighted && (state.dimUnselected || state.subsystemFilter !== 'all');
+        const opacity = dimmed ? 0.1 : 1;
+        const strokeWidth = (state.selectedNetId === net.id) ? 4.4 : (highlighted && hasSelection ? 3.2 : 2.3);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer transition-opacity duration-200');
+        g.setAttribute('opacity', opacity);
+        g.onclick = (e) => {
+          e.stopPropagation();
+          selectNet(net.id);
+        };
+        g.onmouseenter = (e) => {
+          const liveStr = state.probeMode === 'scope' ? `Scope: ${readout.scope}` : `DMM: ${readout.v} • ${readout.info}`;
+          showBenchTooltip(e, net.name, net.endpoints, liveStr);
+        };
+        g.onmousemove = moveBenchTooltip;
+        g.onmouseleave = hideBenchTooltip;
+
+        net.paths.forEach(d => {
+          const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hitPath.setAttribute('d', d);
+          hitPath.setAttribute('fill', 'none');
+          hitPath.setAttribute('stroke', 'transparent');
+          hitPath.setAttribute('stroke-width', '14');
+          g.appendChild(hitPath);
+
+          const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          basePath.setAttribute('d', d);
+          basePath.setAttribute('fill', 'none');
+          basePath.setAttribute('stroke', net.color);
+          basePath.setAttribute('stroke-width', strokeWidth);
+          basePath.setAttribute('stroke-linecap', 'round');
+          basePath.setAttribute('stroke-linejoin', 'round');
+          if (state.selectedNetId === net.id) {
+            basePath.setAttribute('filter', 'url(#glow-active)');
+          }
+          g.appendChild(basePath);
+
+          if (state.running && readout.active && !dimmed) {
+            const flowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            flowPath.setAttribute('d', d);
+            flowPath.setAttribute('fill', 'none');
+            flowPath.setAttribute('stroke', '#ffffff');
+            flowPath.setAttribute('stroke-opacity', '0.65');
+            flowPath.setAttribute('stroke-width', Math.max(1.5, strokeWidth - 1));
+            flowPath.setAttribute('stroke-linecap', 'round');
+            flowPath.setAttribute('class', net.id === 'N_MOTOR_PWM' ? 'wire-flow-fast' : 'wire-flow');
+            g.appendChild(flowPath);
+          }
+        });
+
+        wiresLayer.appendChild(g);
+      });
+
+      // 2. RENDER 2.5D HARDWARE MODULES
+      MODULES.forEach(mod => {
+        const highlighted = isModuleHighlighted(mod);
+        const dimmed = !highlighted && (state.dimUnselected || state.subsystemFilter !== 'all');
+        const opacity = dimmed ? 0.18 : 1;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer transition-opacity duration-200');
+        g.setAttribute('opacity', opacity);
+        g.onclick = (e) => {
+          e.stopPropagation();
+          selectModule(mod.id);
+        };
+        g.onmouseenter = (e) => {
+          showBenchTooltip(e, mod.name, mod.subtitle, `Click module to isolate ${mod.pins.length} pins`);
+        };
+        g.onmousemove = moveBenchTooltip;
+        g.onmouseleave = hideBenchTooltip;
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', mod.x);
+        rect.setAttribute('y', mod.y);
+        rect.setAttribute('width', mod.w);
+        rect.setAttribute('height', mod.h);
+        rect.setAttribute('rx', '12');
+        rect.setAttribute('fill', mod.color);
+        rect.setAttribute('stroke', state.selectedModuleId === mod.id ? '#60a5fa' : mod.border);
+        rect.setAttribute('stroke-width', state.selectedModuleId === mod.id ? '3' : '1.8');
+        rect.setAttribute('filter', 'url(#pcb-shadow)');
+        g.appendChild(rect);
+
+        if (mod.type === 'esp32') {
+          const perf = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          perf.setAttribute('x', mod.x + 8);
+          perf.setAttribute('y', mod.y + 8);
+          perf.setAttribute('width', mod.w - 16);
+          perf.setAttribute('height', mod.h - 16);
+          perf.setAttribute('rx', '8');
+          perf.setAttribute('fill', 'url(#perf-dots)');
+          g.appendChild(perf);
+
+          const devPcb = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          devPcb.setAttribute('x', mod.x + 112);
+          devPcb.setAttribute('y', mod.y + 85);
+          devPcb.setAttribute('width', 136);
+          devPcb.setAttribute('height', 485);
+          devPcb.setAttribute('rx', '8');
+          devPcb.setAttribute('fill', '#111827');
+          devPcb.setAttribute('stroke', '#334155');
+          devPcb.setAttribute('stroke-width', '1.5');
+          g.appendChild(devPcb);
+
+          const shield = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          shield.setAttribute('x', mod.x + 130);
+          shield.setAttribute('y', mod.y + 115);
+          shield.setAttribute('width', 100);
+          shield.setAttribute('height', 115);
+          shield.setAttribute('rx', '4');
+          shield.setAttribute('fill', '#475569');
+          shield.setAttribute('stroke', '#94a3b8');
+          g.appendChild(shield);
+
+          const shieldTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          shieldTxt.setAttribute('x', mod.x + 180);
+          shieldTxt.setAttribute('y', mod.y + 168);
+          shieldTxt.setAttribute('text-anchor', 'middle');
+          shieldTxt.setAttribute('fill', '#f8fafc');
+          shieldTxt.setAttribute('font-family', 'JetBrains Mono');
+          shieldTxt.setAttribute('font-size', '10');
+          shieldTxt.setAttribute('font-weight', '700');
+          shieldTxt.textContent = 'ESP-WROOM-32';
+          g.appendChild(shieldTxt);
+
+          const subTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          subTxt.setAttribute('x', mod.x + 180);
+          subTxt.setAttribute('y', mod.y + 185);
+          subTxt.setAttribute('text-anchor', 'middle');
+          subTxt.setAttribute('fill', '#cbd5e1');
+          subTxt.setAttribute('font-family', 'JetBrains Mono');
+          subTxt.setAttribute('font-size', '8');
+          subTxt.textContent = 'Wi-Fi / BLE • 38-PIN';
+          g.appendChild(subTxt);
+
+          const usb = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          usb.setAttribute('x', mod.x + 158);
+          usb.setAttribute('y', mod.y + 548);
+          usb.setAttribute('width', 44);
+          usb.setAttribute('height', 26);
+          usb.setAttribute('rx', '3');
+          usb.setAttribute('fill', '#94a3b8');
+          g.appendChild(usb);
+
+          const pwrLed = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pwrLed.setAttribute('cx', mod.x + 145);
+          pwrLed.setAttribute('cy', mod.y + 520);
+          pwrLed.setAttribute('r', '4');
+          pwrLed.setAttribute('fill', state.running ? '#ef4444' : '#450a0a');
+          g.appendChild(pwrLed);
+
+          const blueLed = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          blueLed.setAttribute('cx', mod.x + 215);
+          blueLed.setAttribute('cy', mod.y + 520);
+          blueLed.setAttribute('r', '4');
+          blueLed.setAttribute('fill', state.running ? '#3b82f6' : '#172554');
+          g.appendChild(blueLed);
+        }
+
+        if (mod.type === 'estop') {
+          const btnBase = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          btnBase.setAttribute('cx', mod.x + 145);
+          btnBase.setAttribute('cy', mod.y + 68);
+          btnBase.setAttribute('r', '22');
+          btnBase.setAttribute('fill', '#facc15');
+          g.appendChild(btnBase);
+
+          const btnTop = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          btnTop.setAttribute('cx', mod.x + 145);
+          btnTop.setAttribute('cy', mod.y + 68);
+          btnTop.setAttribute('r', state.eStopTripped ? '13' : '16');
+          btnTop.setAttribute('fill', state.eStopTripped ? '#991b1b' : '#ef4444');
+          btnTop.setAttribute('stroke', '#fecaca');
+          btnTop.setAttribute('stroke-width', '1.5');
+          g.appendChild(btnTop);
+        }
+
+        if (mod.type === 'motor') {
+          const wheel = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          const cx = mod.x + 145;
+          const cy = mod.y + 68;
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', '20');
+          circle.setAttribute('fill', '#334155');
+          circle.setAttribute('stroke', telemetry.effectivePwm > 0 ? '#facc15' : '#64748b');
+          circle.setAttribute('stroke-width', '2');
+          wheel.appendChild(circle);
+
+          const spoke = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          spoke.setAttribute('x1', cx - 16);
+          spoke.setAttribute('y1', cy);
+          spoke.setAttribute('x2', cx + 16);
+          spoke.setAttribute('y2', cy);
+          spoke.setAttribute('stroke', '#facc15');
+          spoke.setAttribute('stroke-width', '3');
+          if (state.running && telemetry.effectivePwm > 0) {
+            const dur = Math.max(0.2, 2.2 - (telemetry.effectivePwm / 100) * 1.9);
+            spoke.setAttribute('style', `--spin-dur: ${dur}s`);
+            spoke.setAttribute('class', 'motor-spinning');
+          }
+          wheel.appendChild(spoke);
+          g.appendChild(wheel);
+        }
+
+        if (mod.type === 'alerts') {
+          const d7 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          d7.setAttribute('cx', mod.x + 190);
+          d7.setAttribute('cy', mod.y + 52);
+          d7.setAttribute('r', '6');
+          d7.setAttribute('fill', (state.running && telemetry.anyFault) ? '#ef4444' : '#450a0a');
+          g.appendChild(d7);
+
+          const d8 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          d8.setAttribute('cx', mod.x + 212);
+          d8.setAttribute('cy', mod.y + 52);
+          d8.setAttribute('r', '6');
+          d8.setAttribute('fill', state.running ? '#10b981' : '#064e3b');
+          g.appendChild(d8);
+        }
+
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        title.setAttribute('x', mod.x + 12);
+        title.setAttribute('y', mod.y + 20);
+        title.setAttribute('fill', '#f8fafc');
+        title.setAttribute('font-family', 'Inter');
+        title.setAttribute('font-size', '11.5');
+        title.setAttribute('font-weight', '700');
+        title.textContent = mod.name;
+        g.appendChild(title);
+
+        const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        sub.setAttribute('x', mod.x + 12);
+        sub.setAttribute('y', mod.y + 34);
+        sub.setAttribute('fill', '#94a3b8');
+        sub.setAttribute('font-family', 'JetBrains Mono');
+        sub.setAttribute('font-size', '9');
+        sub.textContent = mod.subtitle;
+        g.appendChild(sub);
+
+        modulesLayer.appendChild(g);
+
+        // 3. RENDER MODULE PINS & LABELS
+        mod.pins.forEach(pin => {
+          const pinNet = NETS.find(n => n.id === pin.net);
+          const pinReadout = pinNet ? getNetLiveReadout(pinNet.id, telemetry) : null;
+          const pinHighlighted = pinNet ? isNetHighlighted(pinNet) : highlighted;
+          const pinOpacity = (!pinHighlighted && (state.dimUnselected || state.subsystemFilter !== 'all')) ? 0.18 : 1;
+
+          let px = mod.x;
+          let py = pin.y;
+          let labelX = mod.x + 10;
+          let anchor = 'start';
+
+          if (pin.side === 'right') {
+            px = mod.x + mod.w;
+            labelX = px - 10;
+            anchor = 'end';
+          } else if (pin.side === 'top' || pin.side === 'bottom') {
+            px = pin.x;
+            py = pin.y;
+            labelX = px;
+            anchor = 'middle';
+          }
+
+          const pg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          pg.setAttribute('class', 'cursor-pointer');
+          pg.setAttribute('opacity', pinOpacity);
+          pg.onclick = (e) => {
+            e.stopPropagation();
+            selectNet(pin.net);
+          };
+          pg.onmouseenter = (e) => {
+            const valStr = pinReadout ? (state.probeMode === 'scope' ? pinReadout.scope : `${pinReadout.v} (${pinReadout.info})`) : pin.role;
+            showBenchTooltip(e, `${mod.id} • ${pin.label}`, `Role: ${pin.role}`, `Live: ${valStr}`);
+          };
+          pg.onmousemove = moveBenchTooltip;
+          pg.onmouseleave = hideBenchTooltip;
+
+          const pad = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pad.setAttribute('cx', px);
+          pad.setAttribute('cy', py);
+          pad.setAttribute('r', state.selectedNetId === pin.net ? '5.5' : '4');
+          pad.setAttribute('fill', pinNet ? pinNet.color : '#94a3b8');
+          pad.setAttribute('stroke', '#0f172a');
+          pad.setAttribute('stroke-width', '1.5');
+          pg.appendChild(pad);
+
+          const pTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          pTxt.setAttribute('x', labelX);
+          pTxt.setAttribute('y', pin.side === 'top' ? py + 13 : (pin.side === 'bottom' ? py - 7 : py + 3.5));
+          pTxt.setAttribute('text-anchor', anchor);
+          pTxt.setAttribute('fill', state.selectedNetId === pin.net ? '#ffffff' : '#e2e8f0');
+          pTxt.setAttribute('font-family', 'JetBrains Mono');
+          pTxt.setAttribute('font-size', '9.5');
+          pTxt.setAttribute('font-weight', state.selectedNetId === pin.net ? '700' : '500');
+          pTxt.textContent = pin.label;
+          pg.appendChild(pTxt);
+
+          pinsLayer.appendChild(pg);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. SIDEBAR LISTS, INSPECTOR, TIMELINE & LIVE CIRCUIT CHECKS
+    // =========================================================================
+    function renderSidebarLists() {
+      const netlistContainer = document.getElementById('left-tab-netlist');
+      const bomContainer = document.getElementById('left-tab-bom');
+      const telemetry = computeCircuitTelemetry();
+
+      netlistContainer.innerHTML = NETS.map(net => {
+        const readout = getNetLiveReadout(net.id, telemetry);
+        const isSel = state.selectedNetId === net.id;
+        const metricLabel = state.probeMode === 'scope' ? readout.scope : readout.v;
+        return `
+          <button onclick="selectNet('${net.id}')" class="w-full text-left p-2 rounded-xl border transition ${
+            isSel
+              ? 'bg-blue-600/20 border-blue-500 text-white'
+              : 'bg-bench-card/60 border-bench-border/70 hover:border-slate-600 text-slate-200'
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${net.color}"></span>
+                <span class="text-[11px] font-mono font-semibold truncate">${net.name}</span>
+              </div>
+              <span class="text-[10px] font-mono text-amber-400 shrink-0">${metricLabel}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${net.endpoints}</div>
+          </button>
+        `;
+      }).join('');
+
+      bomContainer.innerHTML = MODULES.map(mod => {
+        const isSel = state.selectedModuleId === mod.id;
+        return `
+          <button onclick="selectModule('${mod.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${
+            isSel
+              ? 'bg-emerald-600/20 border-emerald-500 text-white'
+              : 'bg-bench-card/60 border-bench-border/70 hover:border-slate-600 text-slate-200'
+          }">
+            <div class="text-xs font-bold">${mod.name}</div>
+            <div class="text-[10px] font-mono text-slate-400 mt-0.5">${mod.subtitle}</div>
+            <div class="text-[10px] text-blue-400 mt-1">${mod.pins.length} connected pins • Click to isolate</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPinTimeline() {
+      const t = computeCircuitTelemetry();
+      const rows = [
+        { pin: 'GPIO26 (PWM)', stateText: t.effectivePwm > 0 ? `20kHz ${t.effectivePwm}%` : '0% IDLE', active: t.effectivePwm > 0, color: 'bg-amber-400' },
+        { pin: 'GPIO25 (K1 En)', stateText: t.k1Energized ? 'HIGH (3.3V)' : 'LOW (0V)', active: t.k1Energized, color: 'bg-amber-400' },
+        { pin: 'GPIO27 (Wet Pulse)', stateText: state.pulseActive ? '45ms PULSE' : '45ms / 5s', active: true, color: 'bg-cyan-400' },
+        { pin: 'GPIO34 (Wet ADC)', stateText: `${t.wetAdcV.toFixed(2)}V (${t.wetCurrentUa}µA)`, active: t.wetAlert, color: 'bg-emerald-400' },
+        { pin: 'GPIO13 (SW4 Lim)', stateText: state.limitClosed ? 'LOW (Locked)' : 'HIGH (Open)', active: !state.limitClosed, color: 'bg-emerald-400' },
+        { pin: 'GPIO32/33 (Alert)', stateText: t.anyFault ? 'ALERT ACTIVE' : 'QUIET / OFF', active: t.anyFault, color: 'bg-rose-500' }
+      ];
+
+      document.getElementById('pin-timeline-view').innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1.5">
+          <span class="font-semibold text-slate-300 w-28 shrink-0">${r.pin}</span>
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full ${r.color} ${r.active ? 'w-full opacity-90' : 'w-1/6 opacity-35'} transition-all"></div>
+          </div>
+          <span class="text-[10px] ${r.active ? 'text-amber-300 font-bold' : 'text-slate-400'} shrink-0">${r.stateText}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateInspectorAndChecks() {
+      const t = computeCircuitTelemetry();
+
+      const dmmName = document.getElementById('dmm-net-name');
+      const dmmVolt = document.getElementById('dmm-voltage');
+      const dmmCurr = document.getElementById('dmm-current');
+
+      if (state.selectedNetId) {
+        const net = NETS.find(n => n.id === state.selectedNetId);
+        const r = getNetLiveReadout(net.id, t);
+        dmmName.textContent = net.name;
+        dmmVolt.textContent = state.probeMode === 'scope' ? r.scope : r.v;
+        dmmCurr.textContent = r.info;
+      } else {
+        dmmName.textContent = state.mainsOn ? '+12V_BUS (SMPS)' : `3S UPS (${t.battV.toFixed(1)}V)`;
+        dmmVolt.textContent = state.probeMode === 'scope' ? '20kHz / 5s Pulse' : `${t.busV.toFixed(2)} V`;
+        dmmCurr.textContent = `${t.totalPowerW} W Total`;
+      }
+
+      const inspTitle = document.getElementById('inspector-title');
+      const inspDesc = document.getElementById('inspector-desc');
+      const inspEndpoints = document.getElementById('inspector-endpoints');
+
+      if (state.selectedNetId) {
+        const net = NETS.find(n => n.id === state.selectedNetId);
+        const r = getNetLiveReadout(net.id, t);
+        inspTitle.innerHTML = `<span style="color:${net.color}">●</span> ${net.name}`;
+        inspDesc.textContent = net.desc;
+        inspEndpoints.classList.remove('hidden');
+        inspEndpoints.innerHTML = `
+          <div class="text-slate-300"><strong>Route:</strong> ${net.endpoints}</div>
+          <div class="text-amber-400"><strong>Live Reading:</strong> ${r.v} • ${r.scope}</div>
+        `;
+      } else if (state.selectedModuleId) {
+        const mod = MODULES.find(m => m.id === state.selectedModuleId);
+        inspTitle.textContent = mod.name;
+        inspDesc.textContent = mod.subtitle;
+        inspEndpoints.classList.remove('hidden');
+        inspEndpoints.innerHTML = mod.pins.map(p =>
+          `<div class="flex justify-between text-slate-300"><span>${p.label}</span><span class="text-blue-400">${p.role}</span></div>`
+        ).join('');
+      } else {
+        inspTitle.textContent = 'Full System Overview (26 Nets)';
+        inspDesc.textContent = 'Click any colored wire, pin header, or hardware module on the workbench to isolate its exact pin-to-pin path and live voltage.';
+        inspEndpoints.classList.add('hidden');
+      }
+
+      const checks = [
+        {
+          ok: true,
+          title: state.mainsOn ? `Power Rail: 12V Wall Adapter Active (${t.busV.toFixed(2)}V)` : `Battery UPS Active: 3S Pack ${t.battV.toFixed(1)}V (~${t.battSocPct}% SoC)`,
+          detail: 'Schottky diodes isolate 12V input and 3S battery while 5V buck + 3.3V LDO keep logic steady.'
+        },
+        {
+          ok: !state.eStopTripped && state.limitClosed,
+          title: state.eStopTripped
+            ? 'E-Stop Pressed: Motor Power Physically Cut (0.00V)'
+            : (!state.limitClosed ? 'Frame Limit Open: Motor Safely Paused' : 'Safety Chain Armed: E-Stop & Frame Limit OK'),
+          detail: t.k1Energized
+            ? `Relay K1 closed; cradle motor running at ${t.effectivePwm}% (${t.motorRpm} RPM) with quiet 20 kHz PWM.`
+            : 'Relay K1 stays open so the motor cannot move unexpectedly.'
+        },
+        {
+          ok: !t.wetAlert,
+          title: t.wetAlert ? `Wetness Alert (${state.wetnessPct}%): Alarm & Lullaby Triggered` : `Wetness Grid Dry (${state.wetnessPct}% • ${t.wetCurrentUa} µA)`,
+          detail: 'Short 45 ms microamp pulses protect the stainless-steel threads and clamp static spikes.'
+        },
+        {
+          ok: true,
+          title: '3.3V Pin Safety & Clean Bus Routing Verified',
+          detail: 'Voltage dividers and transistor drivers keep 12V away from ESP32 GPIO pins; 1kΩ resistor on UART TX2 reduces audio hum.'
+        }
+      ];
+
+      document.getElementById('circuit-checks-list').innerHTML = checks.map(c => `
+        <div class="p-2 rounded-xl border ${c.ok ? 'bg-emerald-950/25 border-emerald-500/30' : 'bg-rose-950/35 border-rose-500/40'}">
+          <div class="flex items-center gap-1.5 font-semibold ${c.ok ? 'text-emerald-300' : 'text-rose-300'}">
+            <span>${c.ok ? '✓' : '⚠'}</span>
+            <span>${c.title}</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${c.detail}</div>
+        </div>
+      `).join('');
+
+      renderPinTimeline();
+    }
+
+    // =========================================================================
+    // 7. USER INTERACTIONS & SIMULATION CONTROLS
+    // =========================================================================
+    function toggleProbeMode() {
+      state.probeMode = (state.probeMode === 'dmm') ? 'scope' : 'dmm';
+      document.getElementById('probe-mode-label').textContent = state.probeMode === 'dmm' ? 'DMM' : 'SCOPE';
+      refreshAll();
+    }
+
+    function switchRightTab(tab) {
+      state.rightTab = tab;
+      const btnSer = document.getElementById('right-tab-serial');
+      const btnTim = document.getElementById('right-tab-timeline');
+      const paneSer = document.getElementById('serial-monitor');
+      const paneTim = document.getElementById('pin-timeline-view');
+
+      if (tab === 'serial') {
+        btnSer.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white transition';
+        btnTim.className = 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+        paneSer.classList.remove('hidden');
+        paneTim.classList.add('hidden');
+      } else {
+        btnTim.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white transition';
+        btnSer.className = 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+        paneTim.classList.remove('hidden');
+        paneSer.classList.add('hidden');
+      }
+    }
+
+    function triggerWetnessPulse() {
+      state.pulseActive = true;
+      const t = computeCircuitTelemetry();
+      appendSerialLog(`[PULSE] GPIO27 45ms pulse fired -> GPIO34 ADC=${t.wetAdcV.toFixed(2)}V (${t.wetCurrentUa}uA).`);
+      refreshAll();
+      setTimeout(() => {
+        state.pulseActive = false;
+        refreshAll();
+      }, 900);
+    }
+
+    // =========================================================================
+    // 8. USER INTERACTIONS & SIMULATION CONTROLS
+    // =========================================================================
+    function selectNet(netId) {
+      state.selectedNetId = (state.selectedNetId === netId) ? null : netId;
+      state.selectedModuleId = null;
+      refreshAll();
+    }
+
+    function selectModule(modId) {
+      state.selectedModuleId = (state.selectedModuleId === modId) ? null : modId;
+      state.selectedNetId = null;
+      refreshAll();
+    }
+
+    function clearSelection() {
+      state.selectedNetId = null;
+      state.selectedModuleId = null;
+      refreshAll();
+    }
+
+    function setSubsystemFilter(val) {
+      state.subsystemFilter = val;
+      refreshAll();
+    }
+
+    function toggleDimMode() {
+      state.dimUnselected = !state.dimUnselected;
+      document.getElementById('dim-mode-label').textContent = state.dimUnselected ? 'ON' : 'OFF';
+      renderWorkbench();
+    }
+
+    function setSimulation(run) {
+      state.running = run;
+      const banner = document.getElementById('sim-status-banner');
+      if (run) {
+        banner.textContent = '● LIVE SIMULATION RUNNING — 0 ERC ERRORS';
+        banner.className = 'font-mono text-emerald-400 font-semibold';
+        appendSerialLog('[SYS] Simulation started. LM2596S 5V & AMS1117 3.3V rails stable.');
+      } else {
+        banner.textContent = '■ SIMULATION PAUSED — ALL RAILS 0.00V';
+        banner.className = 'font-mono text-amber-400 font-semibold';
+        appendSerialLog('[SYS] Simulation stopped by user.');
+      }
+      refreshAll();
+    }
+
+    function toggleMainsPower() {
+      state.mainsOn = !state.mainsOn;
+      const btn = document.getElementById('ctrl-mains');
+      const badge = document.getElementById('badge-mains');
+      const label = document.getElementById('label-mains');
+      if (state.mainsOn) {
+        btn.className = 'p-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition';
+        badge.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        label.textContent = 'Wall Power: ON';
+        appendSerialLog('[UPS] 12V SMPS restored (GPIO36 = 2.98V). Charging/standby mode.');
+      } else {
+        btn.className = 'p-2.5 rounded-xl border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-left transition';
+        badge.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+        label.textContent = 'UPS Battery Mode';
+        appendSerialLog(`[UPS] WARN: Mains lost (GPIO36 = 0.00V)! Switched to 3S 18650 (${state.battVoltage.toFixed(1)}V).`);
+      }
+      refreshAll();
+    }
+
+    function toggleEStop() {
+      state.eStopTripped = !state.eStopTripped;
+      const btn = document.getElementById('ctrl-estop');
+      const badge = document.getElementById('badge-estop');
+      const label = document.getElementById('label-estop');
+      const sub = document.getElementById('sub-estop');
+      if (state.eStopTripped) {
+        btn.className = 'p-2.5 rounded-xl border border-rose-500 bg-rose-500/20 hover:bg-rose-500/30 text-left transition';
+        badge.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        label.textContent = 'TRIPPED (OPEN!)';
+        label.className = 'text-xs font-bold text-rose-400 mt-1';
+        sub.textContent = '+12V_MOT_SAFE = 0V';
+        appendSerialLog('[SAFE] E-STOP PRESSED! SW1A cut +12V_MOT_PRE; GPIO25 Relay OFF.');
+      } else {
+        btn.className = 'p-2.5 rounded-xl border border-slate-700 bg-bench-card hover:bg-slate-800 text-left transition';
+        badge.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        label.textContent = 'ARMED (NC Closed)';
+        label.className = 'text-xs font-bold text-emerald-400 mt-1';
+        sub.textContent = 'Motor Rail Ready';
+        appendSerialLog('[SAFE] E-Stop reset & armed. K1 fail-safe relay re-enabled.');
+      }
+      refreshAll();
+    }
+
+    function toggleLimitSwitch() {
+      state.limitClosed = !state.limitClosed;
+      const lbl = document.getElementById('label-limit');
+      if (state.limitClosed) {
+        lbl.textContent = 'Frame Locked (NC)';
+        lbl.className = 'text-xs font-bold text-emerald-400 mt-0.5';
+        appendSerialLog('[SW4] Stationary frame limit switch locked (GPIO13 = LOW).');
+      } else {
+        lbl.textContent = 'OPEN FAULT (HIGH)';
+        lbl.className = 'text-xs font-bold text-rose-400 mt-0.5';
+        appendSerialLog('[SW4] FAULT: Frame interlock opened! Halting motor PWM.');
+      }
+      refreshAll();
+    }
+
+    function updateControls() {
+      state.pwmDuty = parseInt(document.getElementById('slider-pwm').value, 10);
+      state.wetnessPct = parseInt(document.getElementById('slider-wet').value, 10);
+      state.battVoltage = parseFloat(document.getElementById('slider-batt').value);
+      state.tempC = parseInt(document.getElementById('slider-temp').value, 10);
+      state.humidityPct = parseInt(document.getElementById('slider-humid').value, 10);
+
+      const t = computeCircuitTelemetry();
+      document.getElementById('val-pwm').textContent = `${state.pwmDuty}%`;
+      document.getElementById('motor-rpm-readout').textContent = `${t.motorRpm} RPM • ${t.motorCurrentA.toFixed(2)} A`;
+
+      document.getElementById('val-wet').textContent = `${state.wetnessPct}% (${t.wetAlert ? 'WET!' : 'Dry'})`;
+      const wetStatus = document.getElementById('wet-alert-status');
+      wetStatus.textContent = t.wetAlert ? 'ALERT! ≥40%' : 'Normal (<40%)';
+      wetStatus.className = t.wetAlert ? 'text-rose-400 font-bold' : 'text-emerald-400';
+
+      document.getElementById('val-batt').textContent = `${state.battVoltage.toFixed(1)} V`;
+      document.getElementById('batt-soc-readout').textContent = `~${t.battSocPct}% SoC`;
+
+      document.getElementById('val-temp').textContent = `${state.tempC}°C`;
+      document.getElementById('val-humid').textContent = `${state.humidityPct}%`;
+      refreshAll();
+    }
+
+    function resetSimulation() {
+      state.running = true;
+      state.subsystemFilter = 'all';
+      state.selectedNetId = null;
+      state.selectedModuleId = null;
+      state.mainsOn = true;
+      state.battVoltage = 11.4;
+      state.eStopTripped = false;
+      state.limitClosed = true;
+      state.pwmDuty = 45;
+      state.wetnessPct = 12;
+      state.tempC = 26;
+      state.humidityPct = 54;
+
+      document.getElementById('subsystem-filter').value = 'all';
+      document.getElementById('slider-pwm').value = 45;
+      document.getElementById('slider-wet').value = 12;
+      document.getElementById('slider-batt').value = 11.4;
+      document.getElementById('slider-temp').value = 26;
+      document.getElementById('slider-humid').value = 54;
+
+      const mainsBtn = document.getElementById('ctrl-mains');
+      mainsBtn.className = 'p-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition';
+      document.getElementById('badge-mains').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+      document.getElementById('label-mains').textContent = 'Wall Power: ON';
+
+      const estopBtn = document.getElementById('ctrl-estop');
+      estopBtn.className = 'p-2.5 rounded-xl border border-slate-700 bg-bench-card hover:bg-slate-800 text-left transition';
+      document.getElementById('badge-estop').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      const estopLbl = document.getElementById('label-estop');
+      estopLbl.textContent = 'ARMED (NC Closed)';
+      estopLbl.className = 'text-xs font-bold text-emerald-400 mt-1';
+      document.getElementById('sub-estop').textContent = 'Motor Rail Ready';
+
+      document.getElementById('label-limit').textContent = 'Frame Locked (NC)';
+      document.getElementById('label-limit').className = 'text-xs font-bold text-emerald-400 mt-0.5';
+
+      resetView();
+      updateControls();
+      appendSerialLog('[SYS] Workbench reset to default safe state.');
+    }
+
+    function switchLeftTab(tab) {
+      const btnNet = document.getElementById('tab-btn-netlist');
+      const btnBom = document.getElementById('tab-btn-bom');
+      const paneNet = document.getElementById('left-tab-netlist');
+      const paneBom = document.getElementById('left-tab-bom');
+
+      if (tab === 'netlist') {
+        btnNet.className = 'py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white transition';
+        btnBom.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        paneNet.classList.remove('hidden');
+        paneBom.classList.add('hidden');
+      } else {
+        btnBom.className = 'py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white transition';
+        btnNet.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        paneBom.classList.remove('hidden');
+        paneNet.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. SERIAL MONITOR & TELEMETRY LOOP
+    // =========================================================================
+    function appendSerialLog(msg) {
+      const box = document.getElementById('serial-monitor');
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0];
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="text-slate-500">[${ts}]</span> ${msg}`;
+      box.appendChild(line);
+      while (box.children.length > 35) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    setInterval(() => {
+      if (!state.running) return;
+      const t = computeCircuitTelemetry();
+      appendSerialLog(
+        `BUS=${t.busV.toFixed(1)}V | PWM=${t.effectivePwm}% | WET=${state.wetnessPct}% (${t.wetCurrentUa}uA) | ${state.tempC}C | SD:OK`
+      );
+    }, 3500);
+
+    // =========================================================================
+    // 9. PAN & ZOOM CONTROLS FOR WORKBENCH SVG
+    // =========================================================================
+    const viewport = document.getElementById('canvas-viewport');
+    const world = document.getElementById('bench-world');
+
+    function applyTransform() {
+      world.setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+      document.getElementById('zoom-level').textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function zoomCanvas(factor) {
+      state.zoom = Math.min(2.4, Math.max(0.55, state.zoom * factor));
+      applyTransform();
+    }
+
+    function resetView() {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      applyTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.cursor-pointer')) return;
+      state.isDragging = true;
+      state.dragStartX = e.clientX - state.panX;
+      state.dragStartY = e.clientY - state.panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!state.isDragging) return;
+      state.panX = e.clientX - state.dragStartX;
+      state.panY = e.clientY - state.dragStartY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomCanvas(e.deltaY < 0 ? 1.08 : 0.92);
+    }, { passive: false });
+
+    // =========================================================================
+    // 10. EXPORT PINOUT & ARDUINO STARTER CODE MODAL
+    // =========================================================================
+    function openExportModal() {
+      const code = `/* ============================================================================
+ * SMART CRADLE CONCEPT 4 — BENCH-TWIN & ARDUINO STARTER FIRMWARE
+ * Board: ESP32 DevKit V1 (38-Pin) | 0 ERC Errors | Conflict-Free GPIO Map
+ * ============================================================================
+ * PIN-TO-PIN WIRING TABLE:
+ *   VIN  <- +5V_LOGIC (LM2596S Buck Out via 1.5A PPTC)
+ *   3V3  -> +3V3_BUS (AMS1117-3.3 LDO)
+ *   GPIO36 (VP/ADC1)  <- MAINS_SNS (100k/33k divider before D1: 2.98V = Mains OK)
+ *   GPIO39 (VN/ADC1)  <- SW1B_AUX (Isolated E-Stop Aux Contact + 10k PU)
+ *   GPIO34 (ADC1)     <- WET_GRID_ADC (100k series + D6 BAT54S ESD clamp)
+ *   GPIO27 (OUT)      -> WET_EXCIT (45ms pulse every 5s, <= 33 uA limit)
+ *   GPIO4  (1-Wire)   <- DHT22_DATA (4.7k pull-up to 3.3V)
+ *   GPIO13 (IN_PU)    <- SW4_LIMIT_NC (Stationary Frame Limit Switch)
+ *   GPIO35 (ADC1)     <- ESTOP_RAIL_MON (Post-SW1A 100k/33k divider)
+ *   GPIO25 (OUT)      -> RELAY_K1_EN (1k -> Q1 2N2222 Base -> K1 5V Relay Coil)
+ *   GPIO26 (LEDC PWM) -> MOTOR_PWM_20K (100R -> Q2 IRLZ44N Gate @ 20 kHz)
+ *   GPIO17 (TX2)      -> DFPLAYER_RX (via 1k hum-suppression resistor)
+ *   GPIO16 (RX2)      <- DFPLAYER_TX
+ *   GPIO23/19/18/5    <-> MicroSD Card Breakout (VSPI: MOSI/MISO/SCK/CS)
+ *   GPIO21/22         <-> DS3231 RTC (I2C SDA/SCL with 4.7k pull-ups)
+ *   GPIO32 (OUT)      -> PIEZO_DRV (1k -> Q3 2N2222 -> BZ1 Piezo Buzzer)
+ *   GPIO33 (OUT)      -> ALARM_LED_DRV (510R -> D7 Red Alarm LED)
+ * ============================================================================ */
+
+#include <Arduino.h>
+
+#define PIN_MAINS_SNS    36
+#define PIN_ESTOP_AUX    39
+#define PIN_WET_ADC      34
+#define PIN_WET_EXCIT    27
+#define PIN_DHT22         4
+#define PIN_LIMIT_SW     13
+#define PIN_ESTOP_MON    35
+#define PIN_RELAY_K1     25
+#define PIN_MOTOR_PWM    26
+#define PIN_BUZZER       32
+#define PIN_ALARM_LED    33
+
+const int PWM_CHANNEL = 0;
+const int PWM_FREQ_HZ = 20000; // 20 kHz ultrasonic quiet PWM (<40 dB)
+const int PWM_RES_BIT = 8;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_RELAY_K1, OUTPUT);
+  digitalWrite(PIN_RELAY_K1, LOW); // Fail-safe OFF at boot
+
+  pinMode(PIN_WET_EXCIT, OUTPUT);
+  digitalWrite(PIN_WET_EXCIT, LOW);
+
+  pinMode(PIN_LIMIT_SW, INPUT_PULLUP);
+  pinMode(PIN_ESTOP_AUX, INPUT_PULLUP);
+  pinMode(PIN_BUZZER, OUTPUT);
+  pinMode(PIN_ALARM_LED, OUTPUT);
+
+  ledcSetup(PWM_CHANNEL, PWM_FREQ_HZ, PWM_RES_BIT);
+  ledcAttachPin(PIN_MOTOR_PWM, PWM_CHANNEL);
+  ledcWrite(PWM_CHANNEL, 0);
+
+  Serial.println("[SMART CRADLE C4] Boot complete. Safety interlocks armed.");
+}
+
+void loop() {
+  bool frameLocked = (digitalRead(PIN_LIMIT_SW) == LOW);
+  bool mainsPresent = (analogRead(PIN_MAINS_SNS) > 1500);
+
+  // 45 ms microamp wetness excitation pulse
+  digitalWrite(PIN_WET_EXCIT, HIGH);
+  delay(45);
+  int wetRaw = analogRead(PIN_WET_ADC);
+  digitalWrite(PIN_WET_EXCIT, LOW);
+
+  bool wetAlert = (wetRaw > 1600);
+
+  if (frameLocked && !wetAlert) {
+    digitalWrite(PIN_RELAY_K1, HIGH);
+    ledcWrite(PWM_CHANNEL, 115); // ~45% gentle swing
+    digitalWrite(PIN_ALARM_LED, LOW);
+    digitalWrite(PIN_BUZZER, LOW);
+  } else {
+    digitalWrite(PIN_RELAY_K1, LOW);
+    ledcWrite(PWM_CHANNEL, 0);
+    digitalWrite(PIN_ALARM_LED, wetAlert ? HIGH : LOW);
+    digitalWrite(PIN_BUZZER, wetAlert ? HIGH : LOW);
+  }
+
+  Serial.printf("Mains:%s | Frame:%s | WetADC:%d\\n",
+                mainsPresent ? "12V_OK" : "3S_UPS",
+                frameLocked ? "LOCKED" : "OPEN",
+                wetRaw);
+  delay(4955); // 5.0s total cycle
+}`;
+      document.getElementById('export-code-area').value = code;
+      const modal = document.getElementById('export-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('export-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyStarterCode() {
+      const area = document.getElementById('export-code-area');
+      area.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copy-code-btn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = 'Copy to Clipboard'; }, 1800);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE WORKBENCH
+    // =========================================================================
+    function refreshAll() {
+      renderWorkbench();
+      renderSidebarLists();
+      updateInspectorAndChecks();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+      appendSerialLog('[BOOT] Smart Cradle Concept 4 BenchTwin initialized (0 ERC errors).');
+      appendSerialLog('[UPS] Dual-diode 1N5822 path verified: 12V SMPS + 3S 18650 BMS.');
+    });
+  </script>
+</body>
+</html>
