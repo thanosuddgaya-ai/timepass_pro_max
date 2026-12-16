@@ -1,0 +1,27 @@
+[
+  {
+    "input": "282e58ba-81a1-5c72-961c-fd75f481214b",
+    "camera": "iso",
+    "preview": true,
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_project/tmp/cradle_iso_preview.png", "width": 1600, "height": 1100}]
+  },
+  {
+    "input": "282e58ba-81a1-5c72-961c-fd75f481214b",
+    "camera": "iso",
+    "display": {"mode": "solid", "exploded": {"enabled": true, "amount": 0.45}},
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_project/tmp/cradle_exploded.png", "width": 1600, "height": 1100}]
+  },
+  {
+    "input": "282e58ba-81a1-5c72-961c-fd75f481214b",
+    "camera": "225:22",
+    "preview": true,
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_project/tmp/cradle_rear_preview.png", "width": 1400, "height": 1000}]
+  },
+  {
+    "input": "282e58ba-81a1-5c72-961c-fd75f481214b",
+    "camera": "right",
+    "jointValues": "rock_right",
+    "display": {"mode": "solid", "grid": true},
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_project/tmp/cradle_rock_right.png", "width": 1200, "height": 900}]
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "input": "2c2ca410-e602-52d7-99b1-3c44be573086",
+    "camera": "iso",
+    "preview": true,
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_1ft/tmp/cradle_1ft_iso.png", "width": 1600, "height": 1100}]
+  },
+  {
+    "input": "2c2ca410-e602-52d7-99b1-3c44be573086",
+    "camera": "iso",
+    "display": {"mode": "solid", "exploded": {"enabled": true, "amount": 0.45}},
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_1ft/tmp/cradle_1ft_exploded.png", "width": 1600, "height": 1100}]
+  },
+  {
+    "input": "2c2ca410-e602-52d7-99b1-3c44be573086",
+    "camera": "right",
+    "jointValues": "rock_right",
+    "display": {"mode": "solid", "grid": true},
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_1ft/tmp/cradle_1ft_rock_right.png", "width": 1200, "height": 900}]
+  },
+  {
+    "input": "a73e038e-2136-5721-b29e-ea50ac7890c5",
+    "camera": "iso",
+    "preview": true,
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_1ft/tmp/circuit_3d_iso.png", "width": 1600, "height": 1100}]
+  },
+  {
+    "input": "a73e038e-2136-5721-b29e-ea50ac7890c5",
+    "camera": "top",
+    "display": {"mode": "solid", "hidden": ["circuit_clear_cover"]},
+    "outputs": [{"path": "e:/ProgramData/dvdv/cad_1ft/tmp/circuit_3d_top.png", "width": 1600, "height": 1100}]
+  }
+]
